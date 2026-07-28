@@ -36,6 +36,22 @@
     "toggle": "English",
     "label": "Ngôn ngữ"
   },
+  "nav": {
+    "start": "Bắt đầu dẫn đường",
+    "stop": "Kết thúc",
+    "planning": "Đang tìm đường...",
+    "fastest": "Nhanh nhất",
+    "hasTolls": "có thu phí",
+    "eta": "đến lúc",
+    "arrived": "Bạn đã đến nơi",
+    "recalculating": "Đang tìm lại đường...",
+    "mute": "Tắt tiếng",
+    "unmute": "Bật tiếng",
+    "noPosition": "Chưa xác định được vị trí của bạn. Bật GPS rồi thử lại.",
+    "noRoute": "Không tìm được đường đi đến điểm này.",
+    "requestFailed": "Không kết nối được dịch vụ dẫn đường. Kiểm tra mạng.",
+    "offlineReroute": "Đang ngoại tuyến — vẫn dẫn theo tuyến đã tải"
+  },
   "profile": {
     "car": "Ô tô",
     "motorbike": "Xe máy",

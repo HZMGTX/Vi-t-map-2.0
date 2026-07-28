@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react'
 import maplibregl, { type Map as MapLibreMap, type StyleSpecification } from 'maplibre-gl'
 import { getProviders } from '@/providers'
 import { DEFAULT_CENTER, DEFAULT_ZOOM, useAppStore } from '@/store'
+import { selectedRoute, useNavStore } from '@/store/nav'
+import { clearRoutes, ensureRouteLayers, fitRoute, setRoutes } from './RouteLayer'
 
 /**
  * The map surface.
@@ -19,6 +21,9 @@ export function MapCanvas() {
 
   const theme = useAppStore((s) => s.theme)
   const selectedPlace = useAppStore((s) => s.selectedPlace)
+  const routes = useNavStore((s) => s.routes)
+  const selectedRouteId = useNavStore((s) => s.selectedRouteId)
+  const phase = useNavStore((s) => s.phase)
 
   // --- create the map exactly once -----------------------------------------
   useEffect(() => {
@@ -47,27 +52,43 @@ export function MapCanvas() {
 
     mapRef.current = map
 
+    map.on('load', () => ensureRouteLayers(map))
+
     // Drive the camera from the position stream without re-rendering React.
     const unsubscribe = useAppStore.subscribe((state, prev) => {
       if (state.fix === prev.fix) return
       const fix = state.fix
       if (!fix) return
 
+      const nav = useNavStore.getState()
+      const navigating = nav.phase === 'navigating'
+      // While navigating, follow the snapped position rather than the raw fix:
+      // the vehicle should track the road, not wander off it with GPS noise.
+      const target = navigating && nav.snapped ? nav.snapped.position : fix.position
+
       if (!puckRef.current) {
         puckRef.current = new maplibregl.Marker({ element: createPuck() })
-          .setLngLat([fix.position.lng, fix.position.lat])
+          .setLngLat([target.lng, target.lat])
           .addTo(map)
       } else {
-        puckRef.current.setLngLat([fix.position.lng, fix.position.lat])
+        puckRef.current.setLngLat([target.lng, target.lat])
       }
 
       if (state.following) {
         map.easeTo({
-          center: [fix.position.lng, fix.position.lat],
+          center: [target.lng, target.lat],
+          // Course-up while driving, north-up when just browsing.
+          bearing: navigating && nav.snapped ? nav.snapped.routeBearing : map.getBearing(),
+          pitch: navigating ? 55 : 0,
+          zoom: navigating ? Math.max(map.getZoom(), 16.5) : map.getZoom(),
           // Linear easing over roughly the GPS interval reads as continuous
           // motion; the default ease makes the map lurch and settle.
           duration: 900,
           easing: (t) => t,
+          // Sit the vehicle in the lower third so the driver sees what's ahead.
+          // The key must be omitted rather than set to undefined — MapLibre
+          // reads `padding.top` directly and throws on an explicit undefined.
+          ...(navigating ? { padding: { top: 260, bottom: 0, left: 0, right: 0 } } : {}),
         })
       }
     })
@@ -117,6 +138,29 @@ export function MapCanvas() {
       duration: 900,
     })
   }, [selectedPlace])
+
+  // --- route rendering ------------------------------------------------------
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map) return
+
+    const draw = () => {
+      if (routes.length === 0) {
+        clearRoutes(map)
+        return
+      }
+      setRoutes(map, routes, selectedRouteId)
+      // Frame the whole route while previewing; once navigating the follow
+      // camera owns the viewport and refitting would fight it.
+      if (phase === 'preview') {
+        const active = selectedRoute(useNavStore.getState())
+        if (active) fitRoute(map, active)
+      }
+    }
+
+    if (map.isStyleLoaded()) draw()
+    else map.once('load', draw)
+  }, [routes, selectedRouteId, phase])
 
   return <div ref={containerRef} className="absolute inset-0" data-testid="map-canvas" />
 }

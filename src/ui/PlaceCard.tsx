@@ -1,15 +1,19 @@
 import { useTranslation } from 'react-i18next'
+import type { Place } from '@/providers/types'
 import { useAppStore } from '@/store'
+import { useNavStore } from '@/store/nav'
 import { haversineMeters, metersToKmString } from '@/lib/geo'
 
-/** Detail sheet for the selected destination. Routing actions arrive in M2. */
-export function PlaceCard() {
+/** Detail sheet for the selected destination. */
+export function PlaceCard({ onDirections }: { onDirections: (place: Place) => void }) {
   const { t } = useTranslation()
   const place = useAppStore((s) => s.selectedPlace)
   const fix = useAppStore((s) => s.fix)
   const selectPlace = useAppStore((s) => s.selectPlace)
+  const phase = useNavStore((s) => s.phase)
 
-  if (!place) return null
+  // The route preview replaces this card once planning starts.
+  if (!place || phase !== 'idle') return null
 
   const distance = fix ? haversineMeters(fix.position, place.position) : null
 
@@ -41,18 +45,11 @@ export function PlaceCard() {
       <div className="mt-4 flex gap-2">
         <button
           type="button"
-          disabled
-          title="Sẽ có ở bước tiếp theo"
-          className="h-12 flex-1 rounded-xl bg-accent font-medium text-white opacity-50"
+          onClick={() => onDirections(place)}
+          data-testid="directions-button"
+          className="h-12 flex-1 rounded-xl bg-accent font-medium text-white"
         >
           {t('place.directions')}
-        </button>
-        <button
-          type="button"
-          disabled
-          className="h-12 rounded-xl px-4 font-medium text-ink ring-1 ring-black/10 opacity-50"
-        >
-          {t('place.save')}
         </button>
       </div>
     </div>

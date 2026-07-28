@@ -18,6 +18,21 @@
 import { chromium } from '@playwright/test'
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { spawnSync } from 'node:child_process'
+
+/**
+ * Node's fetch ignores HTTPS_PROXY unless NODE_USE_ENV_PROXY is set, and the
+ * variable is read when the global dispatcher is first built — too late to set
+ * from inside the process. Re-exec once with it in place so that, in proxied
+ * environments, the bridge reaches hosts that are only routable via the proxy.
+ */
+if (process.env.HTTPS_PROXY && process.env.NODE_USE_ENV_PROXY !== '1') {
+  const result = spawnSync(process.execPath, [...process.argv.slice(1)], {
+    stdio: 'inherit',
+    env: { ...process.env, NODE_USE_ENV_PROXY: '1', NODE_NO_WARNINGS: '1' },
+  })
+  process.exit(result.status ?? 1)
+}
 
 const BASE = process.argv[2] ?? 'http://localhost:4173/'
 const OUT = process.argv[3] ?? 'screenshots'
@@ -26,27 +41,50 @@ const USE_BRIDGE = process.env.SCREENSHOT_NO_BRIDGE !== '1'
 
 mkdirSync(OUT, { recursive: true })
 
+/**
+ * Response cache, shared across every shot.
+ *
+ * The script takes the same screenshots at several viewports, which would
+ * otherwise re-request identical tiles and identical search queries and get
+ * rate-limited. Caching by URL keeps the run to one fetch per resource.
+ */
+const cache = new Map()
+
 /** Replay a page request through Node, which can reach the network. */
 async function bridge(route, request) {
   const url = request.url()
   if (url.startsWith('http://localhost') || url.startsWith('http://127.0.0.1')) {
     return route.continue()
   }
-  try {
-    const outgoing = { ...request.headers() }
-    // These are connection-scoped and must not be replayed.
-    for (const h of ['host', 'connection', 'content-length', 'accept-encoding']) {
-      delete outgoing[h]
-    }
-    // OSM's tile policy requires an identifying User-Agent and rejects requests
-    // that look like anonymous scrapers.
-    outgoing['user-agent'] = 'VietMap2.0-dev-screenshot/0.1 (+local development)'
 
-    const res = await fetch(url, {
-      method: request.method(),
-      headers: outgoing,
-      body: ['GET', 'HEAD'].includes(request.method()) ? undefined : request.postDataBuffer(),
-    })
+  const cached = cache.get(url)
+  if (cached) return route.fulfill(cached)
+
+  try {
+    // Send a minimal, clean header set rather than replaying the browser's.
+    // Forwarding Origin/Referer/Sec-Fetch-* makes public API servers such as
+    // Valhalla treat the call as cross-site browser traffic and return 503.
+    const outgoing = {
+      accept: request.headers()['accept'] ?? '*/*',
+      // OSM's tile policy requires an identifying User-Agent.
+      'user-agent': 'VietMap2.0-dev-screenshot/0.1 (+local development)',
+    }
+    const contentType = request.headers()['content-type']
+    if (contentType) outgoing['content-type'] = contentType
+
+    // Container egress can intermittently return "upstream connect error" 5xx
+    // for requests that succeed on a retry, so don't let one blip blank the map.
+    let res
+    for (let attempt = 0; attempt < 3; attempt++) {
+      res = await fetch(url, {
+        method: request.method(),
+        headers: outgoing,
+        body: ['GET', 'HEAD'].includes(request.method()) ? undefined : request.postDataBuffer(),
+      })
+      if (res.status < 500) break
+      await new Promise((r) => setTimeout(r, 400 * 2 ** attempt))
+    }
+
     const body = Buffer.from(await res.arrayBuffer())
     const headers = Object.fromEntries(res.headers.entries())
     // Body is already decoded; leaving these on would corrupt the response.
@@ -55,7 +93,11 @@ async function bridge(route, request) {
     headers['access-control-allow-origin'] = '*'
 
     if (!res.ok) console.log(`   bridge ${res.status} ${url.slice(0, 90)}`)
-    await route.fulfill({ status: res.status, headers, body })
+
+    const fulfilled = { status: res.status, headers, body }
+    // Only cache successes; a transient 5xx must not be pinned for the run.
+    if (res.ok) cache.set(url, fulfilled)
+    await route.fulfill(fulfilled)
   } catch (err) {
     console.log(`   bridge ERR ${url.slice(0, 90)} :: ${String(err).slice(0, 80)}`)
     await route.abort()
@@ -129,11 +171,64 @@ await shoot('03-place-card', {
   },
 })
 
-await shoot('04-map-night', { width: 1280, height: 800, theme: 'night' })
+// Full routing flow: search → directions → route preview → start guidance.
+async function searchAndPick(page, query) {
+  await page.locator('[data-testid=search-input]').fill(query)
+  await page.waitForTimeout(3500)
+  const first = page.locator('[data-testid=search-results] li button').first()
+  if (await first.count()) {
+    await first.click()
+    await page.waitForTimeout(3000)
+  }
+}
+
+await shoot('04-route-preview', {
+  width: 1280,
+  height: 800,
+  theme: 'day',
+  steps: async (page) => {
+    await searchAndPick(page, 'Ben Thanh')
+    await page.locator('[data-testid=directions-button]').click()
+    await page.waitForTimeout(6000)
+
+    const options = await page.locator('[data-testid=route-preview] li').allTextContents()
+    console.log('   route options:', options.map((o) => o.replace(/\s+/g, ' ').trim()).join(' || ') || '(none)')
+  },
+})
+
+await shoot('05-navigating', {
+  width: 1280,
+  height: 800,
+  theme: 'day',
+  steps: async (page) => {
+    await searchAndPick(page, 'Ben Thanh')
+    await page.locator('[data-testid=directions-button]').click()
+    await page.waitForTimeout(6000)
+
+    // Motorbike is the profile that matters most in Vietnam — exercise it.
+    const motorbike = page.locator('[data-testid=profile-motorbike]')
+    if (await motorbike.count()) {
+      await motorbike.click()
+      await page.waitForTimeout(5000)
+    }
+
+    const start = page.locator('[data-testid=start-navigation]')
+    if (await start.count()) {
+      await start.click()
+      await page.waitForTimeout(4000)
+    }
+    const banner = page.locator('[data-testid=guidance-banner]')
+    if (await banner.count()) {
+      console.log('   guidance banner:', (await banner.textContent())?.replace(/\s+/g, ' ').trim())
+    }
+  },
+})
+
+await shoot('06-map-night', { width: 1280, height: 800, theme: 'night' })
 
 // Car head-unit resolutions — proof the layout survives a real dashboard screen.
-await shoot('05-headunit-1024x600', { width: 1024, height: 600, theme: 'day' })
-await shoot('06-phone-390x844', { width: 390, height: 844, theme: 'day' })
+await shoot('07-headunit-1024x600', { width: 1024, height: 600, theme: 'day' })
+await shoot('08-phone-390x844', { width: 390, height: 844, theme: 'day' })
 
 await browser.close()
 console.log('\nDone.')
