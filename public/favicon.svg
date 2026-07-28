@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="VietMap 2.0">
+  <rect width="64" height="64" rx="14" fill="#0f172a"/>
+  <path d="M32 12c-7.2 0-13 5.8-13 13 0 9.6 13 27 13 27s13-17.4 13-27c0-7.2-5.8-13-13-13z" fill="#4c9aff"/>
+  <circle cx="32" cy="25" r="5.5" fill="#0f172a"/>
+  <path d="M12 50c8-4 14 2 20-1s12 3 20-2" stroke="#f5c451" stroke-width="3" fill="none" stroke-linecap="round"/>
+</svg>

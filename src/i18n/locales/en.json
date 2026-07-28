@@ -1,0 +1,66 @@
+{
+  "app": {
+    "name": "VietMap 2.0",
+    "tagline": "Smart navigation for cars and motorbikes"
+  },
+  "search": {
+    "placeholder": "Search places, addresses...",
+    "noResults": "No results found",
+    "searching": "Searching...",
+    "clear": "Clear",
+    "recent": "Recent searches",
+    "errorHint": "Could not reach the search service. Check your connection."
+  },
+  "place": {
+    "directions": "Directions",
+    "save": "Save",
+    "share": "Share",
+    "distanceAway": "{{distance}} away",
+    "close": "Close"
+  },
+  "map": {
+    "locate": "My location",
+    "locating": "Locating...",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "permissionDenied": "Location permission denied. Re-enable it in your browser settings.",
+    "positionUnavailable": "Position unavailable. Check your GPS.",
+    "timeout": "Locating timed out. Try again."
+  },
+  "theme": {
+    "day": "Day",
+    "night": "Night",
+    "toggle": "Toggle theme"
+  },
+  "lang": {
+    "toggle": "Tiếng Việt",
+    "label": "Language"
+  },
+  "profile": {
+    "car": "Car",
+    "motorbike": "Motorbike",
+    "truck": "Truck",
+    "container": "Container",
+    "foot": "Walk",
+    "bicycle": "Bicycle"
+  },
+  "provider": {
+    "open": "Open data (OpenStreetMap)",
+    "vietmap": "VietMap",
+    "label": "Data source"
+  },
+  "units": {
+    "km": "km",
+    "m": "m",
+    "kmh": "km/h",
+    "minute": "min",
+    "hour": "h"
+  },
+  "install": {
+    "cta": "Install app",
+    "hint": "Add to your home screen to use it like a native app"
+  },
+  "offline": {
+    "banner": "Offline — showing saved map data"
+  }
+}

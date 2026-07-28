@@ -1,0 +1,159 @@
+# VietMap 2.0
+
+A Vietnam-focused navigation app that combines what **VietMap S2** (offline car
+head-unit navigation) and **VietMap Live** (online phone app with camera and
+traffic alerts) each do separately, in one installable app that runs on any
+phone and any car head unit.
+
+Built as a PWA so a single build installs to a phone home screen, runs
+fullscreen on Android car DVD units, and works in any browser — with a Capacitor
+native wrapper planned for the things the web genuinely cannot do.
+
+---
+
+## Status
+
+| Milestone | Scope | State |
+|---|---|---|
+| **M1** | Scaffold, provider layer, map, search, place cards, i18n, PWA install | ✅ Done |
+| M2 | Routing, turn-by-turn engine, voice guidance | ⏳ Next |
+| M3 | Driver alerts (cameras, speed limits, hazards) | ⏳ |
+| M4 | Car mode, HUD mirror, speedometer | ⏳ |
+| M5 | Offline maps (PMTiles) | ⏳ |
+| M6 | Community reports, traffic, saved places, trips | ⏳ |
+| M7 | Capacitor native wrapper | ⏳ |
+
+---
+
+## Quick start
+
+```bash
+npm install
+npm run dev            # http://localhost:5173
+```
+
+```bash
+npm run build          # typecheck + production build
+npm run preview        # serve the build
+npm test               # unit tests
+```
+
+---
+
+## Data providers
+
+Every external data call goes through one of four interfaces in
+`src/providers/types.ts` — `TileProvider`, `SearchProvider`, `RoutingProvider`,
+`TrafficProvider`. Nothing in the UI or navigation engine imports a concrete
+provider. Switching data sources is therefore an environment variable, not a
+refactor.
+
+### Open stack (default, no key)
+
+| Concern | Service | Notes |
+|---|---|---|
+| Tiles | OpenStreetMap raster | Day/night via raster colour ops, no second tile source |
+| Search | Photon + Nominatim | Handles Vietnamese without diacritics: `Ben Thanh` → `Chợ Bến Thành` |
+| Routing | Valhalla | **Native Vietnamese instructions** (`Rẽ phải vào Lê Thánh Tôn`), plus motorcycle and truck costing |
+| Traffic | none | No free live-traffic feed exists for Vietnam; the control is hidden rather than shown empty |
+
+Valhalla is the default rather than OSRM for three concrete reasons: it has a
+real `motorcycle` costing model (the dominant vehicle in Vietnam, and it routes
+differently from a car), it has `truck` costing for the S2 freight case, and it
+emits Vietnamese turn instructions directly so no translation layer is needed.
+
+> ⚠️ The public demo servers (OSM tiles, Valhalla, Photon, Nominatim) are for
+> development only and have usage policies that forbid production traffic.
+> Production needs self-hosting or a commercial key.
+
+### VietMap stack (with a key)
+
+```bash
+cp .env.example .env
+# VITE_MAP_PROVIDER=vietmap
+# VITE_VIETMAP_API_KEY=...    # from https://maps.vietmap.vn/console/register
+```
+
+This swaps tiles, autocomplete/geocode/reverse/place, and routing to
+`maps.vietmap.vn` v4 endpoints. It buys materially better Vietnamese addresses
+and POIs, plus real toll pricing in VND, which the open stack cannot provide.
+A missing key falls back to the open stack with a warning rather than showing a
+blank screen.
+
+Note that a key shipped in a browser build is public. For production, proxy
+these calls through your own backend and restrict the key by referrer.
+
+---
+
+## Honest limitations
+
+These are measured, not assumed.
+
+**Speed-camera coverage is the headline gap.** VietMap Live advertises ~3,000
+cameras. OpenStreetMap has **46 `highway=speed_camera` nodes in all of Vietnam**
+(queried live via Overpass), plus 4 `enforcement` relations. No open dataset
+closes that gap. The alert engine is therefore built data-source-agnostic and
+fed from four channels — OSM seed, in-app community contribution, CSV/GeoJSON
+import, and the VietMap provider — with per-alert provenance shown in the UI.
+Community contribution is the primary path, which is how Live's own database was
+built. Coverage is stated honestly in the app rather than implied.
+
+Better news from the same measurements: OSM has 7,423 traffic signals, and
+Valhalla exposes per-edge speed limits, so speed-limit, railway-crossing and
+tunnel alerts are genuinely viable.
+
+**Offline routing is not achievable in-browser** at Vietnam scale. Offline
+*rendering* and *alerts* will work fully; a route already calculated keeps
+guiding, and re-routing queues until connectivity returns — stated in the UI
+rather than silently failing.
+
+**Not possible from a PWA at all**, deferred to the Capacitor milestone and
+never implied in the UI: OBD-II over Bluetooth Classic/SPP, dashcam vendor
+integration, Android Auto / CarPlay projection, background GPS with the screen
+off, and audio ducking under music.
+
+---
+
+## Architecture
+
+```
+src/
+  providers/   # the abstraction boundary — open/ and vietmap/ implementations
+  lib/         # pure geometry: haversine, bearings, polyline, snapping
+  platform/    # geolocation (browser + simulated), later native
+  store/       # zustand; map subscribes transiently so GPS ticks don't re-render
+  hooks/       # day/night, wake lock
+  ui/          # map canvas, search, place card, controls
+  i18n/        # vi (source of truth) + en
+scripts/
+  screenshot.mjs   # drives the real app in Chromium and captures the UI
+```
+
+State is Zustand rather than Context specifically because position updates tick
+about once a second while the map renders at 60fps — Context would re-render the
+whole tree on every fix.
+
+---
+
+## Verification
+
+```bash
+npm test                                   # 23 unit tests
+npm run build && npm run preview
+node scripts/screenshot.mjs http://127.0.0.1:4173/ screenshots
+```
+
+`scripts/screenshot.mjs` drives the built app in Chromium and captures the map,
+search, place card, night theme, a 1024×600 car head-unit viewport and a
+390×844 phone viewport — against live OpenStreetMap and Photon, not stubs.
+
+In containers whose egress is a CONNECT-only proxy that Chromium cannot use, the
+script replays page requests through Node's fetch so the screenshots still show
+real data. Set `SCREENSHOT_NO_BRIDGE=1` on a normal network.
+
+---
+
+## Licence and attribution
+
+Map data © OpenStreetMap contributors, ODbL. Attribution is rendered in-app and
+must not be removed.

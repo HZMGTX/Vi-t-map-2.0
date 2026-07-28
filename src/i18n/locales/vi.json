@@ -1,0 +1,66 @@
+{
+  "app": {
+    "name": "VietMap 2.0",
+    "tagline": "Dẫn đường thông minh cho ô tô và xe máy"
+  },
+  "search": {
+    "placeholder": "Tìm địa điểm, địa chỉ...",
+    "noResults": "Không tìm thấy kết quả",
+    "searching": "Đang tìm...",
+    "clear": "Xoá",
+    "recent": "Tìm kiếm gần đây",
+    "errorHint": "Không kết nối được dịch vụ tìm kiếm. Kiểm tra kết nối mạng."
+  },
+  "place": {
+    "directions": "Chỉ đường",
+    "save": "Lưu",
+    "share": "Chia sẻ",
+    "distanceAway": "cách {{distance}}",
+    "close": "Đóng"
+  },
+  "map": {
+    "locate": "Vị trí của tôi",
+    "locating": "Đang định vị...",
+    "zoomIn": "Phóng to",
+    "zoomOut": "Thu nhỏ",
+    "permissionDenied": "Bạn đã từ chối quyền truy cập vị trí. Hãy bật lại trong cài đặt trình duyệt.",
+    "positionUnavailable": "Không xác định được vị trí. Kiểm tra GPS.",
+    "timeout": "Định vị quá lâu. Thử lại."
+  },
+  "theme": {
+    "day": "Ban ngày",
+    "night": "Ban đêm",
+    "toggle": "Đổi giao diện"
+  },
+  "lang": {
+    "toggle": "English",
+    "label": "Ngôn ngữ"
+  },
+  "profile": {
+    "car": "Ô tô",
+    "motorbike": "Xe máy",
+    "truck": "Xe tải",
+    "container": "Container",
+    "foot": "Đi bộ",
+    "bicycle": "Xe đạp"
+  },
+  "provider": {
+    "open": "Dữ liệu mở (OpenStreetMap)",
+    "vietmap": "VietMap",
+    "label": "Nguồn dữ liệu"
+  },
+  "units": {
+    "km": "km",
+    "m": "m",
+    "kmh": "km/h",
+    "minute": "phút",
+    "hour": "giờ"
+  },
+  "install": {
+    "cta": "Cài đặt ứng dụng",
+    "hint": "Cài lên màn hình chính để dùng như ứng dụng thật"
+  },
+  "offline": {
+    "banner": "Đang ngoại tuyến — bản đồ dùng dữ liệu đã lưu"
+  }
+}
