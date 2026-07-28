@@ -16,10 +16,10 @@ native wrapper planned for the things the web genuinely cannot do.
 | Milestone | Scope | State |
 |---|---|---|
 | **M1** | Scaffold, provider layer, map, search, place cards, i18n, PWA install | ✅ Done |
-| M2 | Routing, turn-by-turn engine, voice guidance | ⏳ Next |
-| M3 | Driver alerts (cameras, speed limits, hazards) | ⏳ |
-| M4 | Car mode, HUD mirror, speedometer | ⏳ |
-| M5 | Offline maps (PMTiles) | ⏳ |
+| **M2** | Routing, turn-by-turn engine, voice guidance | ✅ Done |
+| **M3** | Driver alerts (cameras, speed limits, hazards) | ✅ Done |
+| **M4** | Car mode, HUD mirror, speedometer | ✅ Done |
+| M5 | Offline maps (PMTiles) | ⏳ Next |
 | M6 | Community reports, traffic, saved places, trips | ⏳ |
 | M7 | Capacitor native wrapper | ⏳ |
 
@@ -119,15 +119,92 @@ off, and audio ducking under music.
 ```
 src/
   providers/   # the abstraction boundary — open/ and vietmap/ implementations
+  nav/         # pure navigation engine: matching, off-route, ETA, announcements
+  alerts/      # alert model, R-tree index, proximity detection + cooldowns
+  voice/       # TTS, priority queue, Vietnamese phrase generation
   lib/         # pure geometry: haversine, bearings, polyline, snapping
   platform/    # geolocation (browser + simulated), later native
   store/       # zustand; map subscribes transiently so GPS ticks don't re-render
   hooks/       # day/night, wake lock
-  ui/          # map canvas, search, place card, controls
+  ui/          # map canvas, search, route + alert layers, guidance banner
   i18n/        # vi (source of truth) + en
 scripts/
+  seed-alerts.mjs  # builds the alert database from OpenStreetMap via Overpass
   screenshot.mjs   # drives the real app in Chromium and captures the UI
 ```
+
+### Navigation engine
+
+`src/nav/` is pure TypeScript — no React, no DOM, no network, no timers. One
+call, `onFix()`, takes a position and returns everything the UI needs. That
+makes it testable by replaying a GPS trace, which is the only practical way to
+develop turn-by-turn without driving, and lets the same code run later inside a
+native background task.
+
+Notable decisions:
+
+- **Windowed map matching.** A binary search over precomputed cumulative
+  distances limits each tick to a few dozen segment tests rather than scanning a
+  40,000-vertex polyline. When the window finds nothing plausible it re-scans the
+  whole route, so guidance recovers after a tunnel or a lost signal.
+- **Hysteresis off-route detection.** Entering off-route needs sustained
+  evidence, leaving it needs much less, and a governor caps reroutes per window.
+- **Speed-derived announcement distances.** A fixed 300 m warning is far too
+  late at 100 km/h and absurd in traffic.
+- **One voice queue** shared by maneuvers and alerts, so a camera warning can
+  never talk over "turn right now".
+
+### Driver alerts
+
+Alerts carry a `source` and a `confidence`, and the UI shows both. Direction
+filtering means a camera on the opposite carriageway of a divided highway does
+not fire — a common failing of cheap warning apps. Per-alert and per-kind
+cooldowns plus a global gap keep a dense stretch of road from becoming a
+monologue.
+
+Rebuild the database with:
+
+```bash
+npm run seed:alerts
+```
+
+The shipped database currently holds **13,950 alerts** for Vietnam, seeded live
+from OpenStreetMap:
+
+| Kind | Count |
+|---|---|
+| Speed limits | 8,378 |
+| Railway crossings | 5,426 |
+| Tunnels | 115 |
+| Speed cameras | 31 |
+
+It is stored in a compact columnar encoding — interned `kind`/`source` strings
+and tuple rows rather than an object per alert — which takes it from 3.1 MB to
+1.2 MB, or 213 KB gzipped. The service worker caches it, so warnings keep
+working with no connectivity.
+
+The seed is non-destructive: if an Overpass layer times out, the previous run's
+data for that layer is kept and the failure is reported, rather than silently
+shipping a database missing its cameras. The script exits non-zero if the camera
+count collapses.
+
+### Car Mode
+
+A separate component tree rather than a CSS variant, because the browsing and
+driving UIs share almost nothing:
+
+- 64px minimum touch targets — Vietnamese head units are often resistive and
+  low-DPI, where the 44px phone guideline is not enough at speed
+- exactly four controls reachable while driving: mute, recentre, HUD, end
+- the map stays fully visible; only the banner and control bar are opaque
+- built and screenshot-tested at 1024×600 and 1280×720, the two common head-unit
+  resolutions, plus phone portrait
+- **HUD mirror mode** renders speed and the next maneuver on pure black,
+  mirrored, so it reads correctly reflected in a windscreen. Both flip axes are
+  offered since dashboard mounting varies.
+- Screen Wake Lock with re-acquisition on `visibilitychange` (the browser drops
+  the lock when the page hides), falling back to a muted looping video on old
+  WebViews that lack the API
 
 State is Zustand rather than Context specifically because position updates tick
 about once a second while the map renders at 60fps — Context would re-render the

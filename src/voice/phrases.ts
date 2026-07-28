@@ -146,6 +146,78 @@ export function maneuverPhrase(
     : `In ${distance}, ${action.charAt(0).toLowerCase()}${action.slice(1)}${onto}`
 }
 
+/** Spoken warning for a driver alert. */
+export function alertPhrase(
+  kind: string,
+  distanceMeters: number,
+  speedLimitKph: number | null,
+  lang: 'vi' | 'en',
+): string {
+  const d = spokenDistance(distanceMeters, lang)
+
+  if (lang === 'en') {
+    switch (kind) {
+      case 'speed_camera':
+        return `Speed camera in ${d}${speedLimitKph ? `, limit ${speedLimitKph}` : ''}`
+      case 'red_light_camera':
+        return `Red light camera in ${d}`
+      case 'mobile_check':
+        return `Police check area in ${d}`
+      case 'railway_crossing':
+        return `Railway crossing in ${d}`
+      case 'tunnel':
+        return `Tunnel in ${d}`
+      case 'school_zone':
+        return `School zone in ${d}`
+      case 'residential_zone':
+        return `Residential area ahead${speedLimitKph ? `, limit ${speedLimitKph}` : ''}`
+      case 'no_overtaking':
+        return 'No overtaking'
+      case 'accident_blackspot':
+        return `Accident blackspot in ${d}`
+      case 'toll_gate':
+        return `Toll gate in ${d}`
+      default:
+        return `Hazard in ${d}`
+    }
+  }
+
+  switch (kind) {
+    case 'speed_camera':
+      return `Có camera bắn tốc độ phía trước ${d}${
+        speedLimitKph ? `, tốc độ tối đa ${speedLimitKph}` : ''
+      }`
+    case 'red_light_camera':
+      return `Có camera vượt đèn đỏ phía trước ${d}`
+    case 'mobile_check':
+      return `Khu vực hay kiểm tra tốc độ, phía trước ${d}`
+    case 'railway_crossing':
+      return `Đường sắt phía trước ${d}`
+    case 'tunnel':
+      return `Sắp vào hầm, còn ${d}`
+    case 'school_zone':
+      return `Khu vực trường học phía trước ${d}`
+    case 'residential_zone':
+      return `Sắp vào khu dân cư${speedLimitKph ? `, tốc độ tối đa ${speedLimitKph}` : ''}`
+    case 'no_overtaking':
+      return 'Cấm vượt'
+    case 'accident_blackspot':
+      return `Điểm đen tai nạn phía trước ${d}`
+    case 'toll_gate':
+      return `Trạm thu phí phía trước ${d}`
+    default:
+      return `Chú ý phía trước ${d}`
+  }
+}
+
+/** Spoken when the driver has been over the limit for a sustained period. */
+export function overSpeedPhrase(limitKph: number | null, lang: 'vi' | 'en'): string {
+  if (lang === 'en') {
+    return limitKph ? `You are over the ${limitKph} limit` : 'You are speeding'
+  }
+  return limitKph ? `Bạn đang chạy quá tốc độ ${limitKph}` : 'Bạn đang chạy quá tốc độ'
+}
+
 /**
  * Two turns in quick succession are spoken as one utterance. Without this the
  * second announcement arrives while the driver is still executing the first,

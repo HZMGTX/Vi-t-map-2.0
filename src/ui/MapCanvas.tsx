@@ -4,6 +4,8 @@ import { getProviders } from '@/providers'
 import { DEFAULT_CENTER, DEFAULT_ZOOM, useAppStore } from '@/store'
 import { selectedRoute, useNavStore } from '@/store/nav'
 import { clearRoutes, ensureRouteLayers, fitRoute, setRoutes } from './RouteLayer'
+import { ensureAlertLayers, setAlerts } from './AlertLayer'
+import type { Alert } from '@/alerts/types'
 
 /**
  * The map surface.
@@ -13,7 +15,7 @@ import { clearRoutes, ensureRouteLayers, fitRoute, setRoutes } from './RouteLaye
  * React render. Only genuinely structural changes (theme, selected place) go
  * through hooks.
  */
-export function MapCanvas() {
+export function MapCanvas({ nearbyAlerts = [] }: { nearbyAlerts?: Alert[] }) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const mapRef = useRef<MapLibreMap | null>(null)
   const puckRef = useRef<maplibregl.Marker | null>(null)
@@ -52,7 +54,10 @@ export function MapCanvas() {
 
     mapRef.current = map
 
-    map.on('load', () => ensureRouteLayers(map))
+    map.on('load', () => {
+      ensureRouteLayers(map)
+      ensureAlertLayers(map)
+    })
 
     // Drive the camera from the position stream without re-rendering React.
     const unsubscribe = useAppStore.subscribe((state, prev) => {
@@ -161,6 +166,16 @@ export function MapCanvas() {
     if (map.isStyleLoaded()) draw()
     else map.once('load', draw)
   }, [routes, selectedRouteId, phase])
+
+  // --- alert pins -----------------------------------------------------------
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map) return
+
+    const draw = () => setAlerts(map, nearbyAlerts)
+    if (map.isStyleLoaded()) draw()
+    else map.once('load', draw)
+  }, [nearbyAlerts])
 
   return <div ref={containerRef} className="absolute inset-0" data-testid="map-canvas" />
 }

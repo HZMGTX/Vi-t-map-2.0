@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { MapCanvas } from '@/ui/MapCanvas'
 import { SearchPanel } from '@/ui/SearchPanel'
@@ -13,15 +13,37 @@ import { useNavigation } from '@/nav/useNavigation'
 import { BrowserLocationSource } from '@/platform/geolocation'
 import { getProviders } from '@/providers'
 import type { Place, RouteProfile } from '@/providers/types'
+import { useAlerts } from '@/alerts/useAlerts'
+import { AlertStrip, SpeedPanel } from '@/ui/AlertStrip'
+import { ReportButton } from '@/ui/ReportButton'
+import { CarMode } from '@/car/CarMode'
+import { alertPhrase, overSpeedPhrase } from '@/voice/phrases'
+import { PRIORITY } from '@/voice/queue'
 
 export default function App() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   useDayNight()
-  const { planRoute, startNavigation, stopNavigation } = useNavigation()
+  const { planRoute, startNavigation, stopNavigation, speak } = useNavigation()
 
   const locationError = useAppStore((s) => s.locationError)
+  const fix = useAppStore((s) => s.fix)
   const phase = useNavStore((s) => s.phase)
   const routeError = useNavStore((s) => s.routeError)
+  const muted = useNavStore((s) => s.muted)
+
+  // Alerts run whenever a position is known, not only while navigating — the
+  // camera and hazard warnings are useful on any drive, which is exactly how
+  // VietMap Live behaves.
+  const alerts = useAlerts(true)
+  const spokenOverSpeedAt = useRef(0)
+  const [carMode, setCarMode] = useState(false)
+
+  // Entering car mode automatically once guidance starts is what S2 does on a
+  // head unit, and it is what a driver wants: they are not going to reach for
+  // the screen at 60 km/h.
+  useEffect(() => {
+    if (phase === 'navigating') setCarMode(true)
+  }, [phase])
 
   // Continuous position tracking for the whole session. Errors are surfaced,
   // not swallowed — a driver needs to know why the puck isn't moving.
@@ -41,6 +63,37 @@ export default function App() {
     )
     return () => source.stop()
   }, [t])
+
+  // Speak alerts through the same queue as maneuvers so they can never overlap.
+  const lang = i18n.language.startsWith('vi') ? 'vi' : 'en'
+  useEffect(() => {
+    const result = alerts.result
+    if (!result || muted) return
+
+    for (const a of result.announcements) {
+      speak({
+        key: a.key,
+        text: alertPhrase(
+          a.alert.alert.kind,
+          a.alert.distanceMeters,
+          a.alert.alert.speedLimitKph,
+          lang,
+        ),
+        priority: a.priority,
+      })
+    }
+
+    // Over-speed is a state rather than a proximity event, so it is rate-limited
+    // separately — repeating it every tick would be intolerable.
+    if (result.overSpeed && Date.now() - spokenOverSpeedAt.current > 45_000) {
+      spokenOverSpeedAt.current = Date.now()
+      speak({
+        key: `overspeed:${Date.now()}`,
+        text: overSpeedPhrase(result.currentSpeedLimitKph, lang),
+        priority: PRIORITY.speedLimit,
+      })
+    }
+  }, [alerts.result, speak, lang, muted])
 
   const onDirections = useCallback(
     (place: Place) => {
@@ -78,13 +131,56 @@ export default function App() {
 
   return (
     <div className="relative h-dvh w-full overflow-hidden bg-canvas">
-      <MapCanvas />
+      <MapCanvas nearbyAlerts={alerts.result?.active.map((a) => a.alert) ?? []} />
 
+      {carMode && (
+        <CarMode
+          alerts={alerts.result?.active ?? []}
+          speedLimitKph={alerts.result?.currentSpeedLimitKph ?? null}
+          overSpeed={alerts.result?.overSpeed ?? false}
+          onExit={() => setCarMode(false)}
+          onRecentre={() => useAppStore.getState().setFollowing(true)}
+        />
+      )}
+
+      {/* Car Mode owns the whole screen; showing the browsing chrome underneath
+          it would double up the trip bar and the controls. */}
+      {!carMode && (
+        <>
       {/* Top: search when browsing, guidance when driving. */}
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-3">
         {navigating ? <GuidanceBanner /> : <SearchPanel />}
-        <MapControls />
+        <div className="flex flex-col items-end gap-2">
+          <MapControls />
+          <button
+            type="button"
+            onClick={() => setCarMode(true)}
+            aria-label={t('car.enter')}
+            title={t('car.enter')}
+            data-testid="car-mode-button"
+            className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-xl bg-surface text-xl text-ink shadow-lg ring-1 ring-black/5"
+          >
+            🚗
+          </button>
+          {alerts.result && <AlertStrip alerts={alerts.result.active} />}
+        </div>
       </div>
+
+      {/* Report a camera — the primary path to real coverage. */}
+      <div className="pointer-events-none absolute bottom-28 right-3">
+        <ReportButton onReport={alerts.addAlert} />
+      </div>
+
+      {/* Speed and limit, bottom-left — where a driver's eye already goes. */}
+      {(navigating || (fix?.speed ?? 0) > 1) && (
+        <div className="pointer-events-none absolute bottom-24 left-3">
+          <SpeedPanel
+            speedKph={fix?.speed !== null && fix?.speed !== undefined ? fix.speed * 3.6 : null}
+            limitKph={alerts.result?.currentSpeedLimitKph ?? null}
+            overSpeed={alerts.result?.overSpeed ?? false}
+          />
+        </div>
+      )}
 
       {(locationError || routeErrorText) && (
         <div className="pointer-events-none absolute inset-x-0 top-24 flex justify-center px-3">
@@ -113,11 +209,17 @@ export default function App() {
         )}
 
         {phase === 'idle' && (
-          <p className="pointer-events-none rounded-full bg-surface/80 px-3 py-1 text-xs text-ink-muted backdrop-blur">
+          <p
+            data-testid="status-line"
+            className="pointer-events-none rounded-full bg-surface/80 px-3 py-1 text-xs text-ink-muted backdrop-blur"
+          >
             {t('provider.label')}: {t(`provider.${providerName}`)}
+            {alerts.ready && ` · ${t('alerts.coverage', { count: alerts.count })}`}
           </p>
         )}
       </div>
+        </>
+      )}
     </div>
   )
 }

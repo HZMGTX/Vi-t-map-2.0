@@ -52,6 +52,40 @@
     "requestFailed": "Could not reach the routing service. Check your connection.",
     "offlineReroute": "Offline — still guiding on the downloaded route"
   },
+  "car": {
+    "enter": "Car mode",
+    "exit": "Exit car mode",
+    "hud": "Windscreen HUD",
+    "hudExitHint": "Tap anywhere to leave HUD",
+    "flip": "Flip axis",
+    "noRoute": "No route yet",
+    "wakeLockUnavailable": "Can't keep the screen awake on this device. Disable auto-lock manually."
+  },
+  "alerts": {
+    "speed_camera": "Speed camera",
+    "red_light_camera": "Red light camera",
+    "mobile_check": "Frequent speed checks",
+    "speed_limit": "Speed limit",
+    "railway_crossing": "Railway crossing",
+    "tunnel": "Tunnel",
+    "school_zone": "School zone",
+    "residential_zone": "Residential area",
+    "no_overtaking": "No overtaking",
+    "accident_blackspot": "Accident blackspot",
+    "toll_gate": "Toll gate",
+    "overSpeed": "Over the limit",
+    "source": {
+      "osm": "OpenStreetMap",
+      "community": "Community",
+      "import": "Imported",
+      "vietmap": "VietMap",
+      "user": "Added by you"
+    },
+    "coverage": "{{count}} alerts loaded",
+    "coverageNote": "OpenStreetMap camera coverage in Vietnam is far below reality. You can add cameras yourself to improve it.",
+    "report": "Report a camera here",
+    "reported": "Alert added"
+  },
   "profile": {
     "car": "Car",
     "motorbike": "Motorbike",

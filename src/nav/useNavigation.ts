@@ -158,5 +158,16 @@ export function useNavigation() {
     })
   }, [])
 
-  return { planRoute, startNavigation, stopNavigation, engine: engineRef.current }
+  /**
+   * Push an utterance into the shared voice queue.
+   *
+   * Driver alerts and maneuvers compete for the same speaker, so they must go
+   * through one queue — otherwise a camera warning could talk over "turn right
+   * now". Exposing this keeps that single queue without a global singleton.
+   */
+  const speak = useCallback((item: { key: string; text: string; priority: number }) => {
+    queueRef.current?.enqueue({ ...item, expiresAt: Date.now() + 10_000 })
+  }, [])
+
+  return { planRoute, startNavigation, stopNavigation, speak, engine: engineRef.current }
 }

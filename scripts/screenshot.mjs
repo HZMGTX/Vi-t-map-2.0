@@ -226,9 +226,52 @@ await shoot('05-navigating', {
 
 await shoot('06-map-night', { width: 1280, height: 800, theme: 'night' })
 
-// Car head-unit resolutions — proof the layout survives a real dashboard screen.
-await shoot('07-headunit-1024x600', { width: 1024, height: 600, theme: 'day' })
-await shoot('08-phone-390x844', { width: 390, height: 844, theme: 'day' })
+// Car Mode at the two common Vietnamese head-unit resolutions.
+async function intoCarMode(page) {
+  await searchAndPick(page, 'Ben Thanh')
+  await page.locator('[data-testid=directions-button]').click()
+  await page.waitForTimeout(6000)
+  const start = page.locator('[data-testid=start-navigation]')
+  if (await start.count()) {
+    await start.click()
+    await page.waitForTimeout(4000)
+  }
+}
+
+await shoot('07-car-mode-1024x600', {
+  width: 1024,
+  height: 600,
+  theme: 'day',
+  steps: async (page) => {
+    await intoCarMode(page)
+    const car = page.locator('[data-testid=car-mode]')
+    console.log('   car mode present:', await car.count())
+  },
+})
+
+await shoot('08-car-mode-night-1280x720', {
+  width: 1280,
+  height: 720,
+  theme: 'night',
+  steps: intoCarMode,
+})
+
+await shoot('09-hud-mirror', {
+  width: 1024,
+  height: 600,
+  theme: 'night',
+  steps: async (page) => {
+    await intoCarMode(page)
+    const hud = page.locator('[data-testid=car-hud]')
+    if (await hud.count()) {
+      await hud.click()
+      await page.waitForTimeout(1500)
+    }
+    console.log('   hud present:', await page.locator('[data-testid=hud-mirror]').count())
+  },
+})
+
+await shoot('10-phone-390x844', { width: 390, height: 844, theme: 'day' })
 
 await browser.close()
 console.log('\nDone.')

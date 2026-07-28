@@ -52,6 +52,40 @@
     "requestFailed": "Không kết nối được dịch vụ dẫn đường. Kiểm tra mạng.",
     "offlineReroute": "Đang ngoại tuyến — vẫn dẫn theo tuyến đã tải"
   },
+  "car": {
+    "enter": "Chế độ lái xe",
+    "exit": "Thoát chế độ lái xe",
+    "hud": "Chiếu lên kính lái (HUD)",
+    "hudExitHint": "Chạm bất kỳ đâu để thoát HUD",
+    "flip": "Lật chiều",
+    "noRoute": "Chưa có tuyến đường",
+    "wakeLockUnavailable": "Không giữ được màn hình sáng trên thiết bị này. Hãy tắt tự động khoá màn hình."
+  },
+  "alerts": {
+    "speed_camera": "Camera tốc độ",
+    "red_light_camera": "Camera đèn đỏ",
+    "mobile_check": "Hay kiểm tra tốc độ",
+    "speed_limit": "Tốc độ tối đa",
+    "railway_crossing": "Đường sắt",
+    "tunnel": "Hầm đường bộ",
+    "school_zone": "Khu vực trường học",
+    "residential_zone": "Khu dân cư",
+    "no_overtaking": "Cấm vượt",
+    "accident_blackspot": "Điểm đen tai nạn",
+    "toll_gate": "Trạm thu phí",
+    "overSpeed": "Quá tốc độ",
+    "source": {
+      "osm": "OpenStreetMap",
+      "community": "Cộng đồng",
+      "import": "Nhập thủ công",
+      "vietmap": "VietMap",
+      "user": "Bạn thêm"
+    },
+    "coverage": "{{count}} cảnh báo đã tải",
+    "coverageNote": "Dữ liệu camera từ OpenStreetMap còn rất ít so với thực tế. Bạn có thể tự thêm camera để cải thiện.",
+    "report": "Báo camera tại đây",
+    "reported": "Đã thêm cảnh báo"
+  },
   "profile": {
     "car": "Ô tô",
     "motorbike": "Xe máy",

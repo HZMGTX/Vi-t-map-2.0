@@ -62,6 +62,18 @@ export default defineConfig({
             },
           },
           {
+            // The seeded alert database. Cache-first and long-lived: driver
+            // warnings have to keep working with no connectivity, which is the
+            // whole point of them.
+            urlPattern: /\/data\/alerts\..*\.json$/i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'alert-database',
+              expiration: { maxEntries: 4, maxAgeSeconds: 60 * 60 * 24 * 90 },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+          {
             urlPattern: /^https:\/\/photon\.komoot\.io\/.*/i,
             handler: 'NetworkFirst',
             options: {
