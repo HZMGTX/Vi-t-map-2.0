@@ -20,6 +20,11 @@ import { CarMode } from '@/car/CarMode'
 import { OfflineSheet } from '@/ui/OfflineSheet'
 import { useOnlineStatus } from '@/offline/useOffline'
 import type { BuildingInfo } from '@/ui/BuildingsLayer'
+import { useSocial } from '@/social/useSocial'
+import { SavedSheet } from '@/ui/SavedSheet'
+import { selectedRoute } from '@/store/nav'
+import type { IncidentKind } from '@/social/types'
+import { haversineMeters } from '@/lib/geo'
 import { alertPhrase, overSpeedPhrase } from '@/voice/phrases'
 import { PRIORITY } from '@/voice/queue'
 
@@ -42,6 +47,9 @@ export default function App() {
   const [carMode, setCarMode] = useState(false)
   const [offlineOpen, setOfflineOpen] = useState(false)
   const [building, setBuilding] = useState<BuildingInfo | null>(null)
+  const [savedOpen, setSavedOpen] = useState(false)
+  const social = useSocial()
+  const tripStart = useRef<{ at: number; path: { lng: number; lat: number }[] } | null>(null)
   const { online } = useOnlineStatus()
 
   // Entering car mode automatically once guidance starts is what S2 does on a
@@ -118,10 +126,48 @@ export default function App() {
     [planRoute],
   )
 
+  // Record a trip while navigating: start a breadcrumb when guidance begins and
+  // write the finished trip when it ends.
+  useEffect(() => {
+    if (phase !== 'navigating') return
+
+    tripStart.current = { at: Date.now(), path: [] }
+    return useAppStore.subscribe((state, prev) => {
+      if (state.fix === prev.fix || !state.fix || !tripStart.current) return
+      const path = tripStart.current.path
+      const last = path[path.length - 1]
+      // Sample rather than storing every fix — one point per ~50 m is plenty to
+      // redraw the route and keeps a long drive from bloating storage.
+      if (!last || haversineMeters(last, state.fix.position) > 50) {
+        path.push(state.fix.position)
+      }
+    })
+  }, [phase])
+
   const onCancel = useCallback(() => {
+    const started = tripStart.current
+    const nav = useNavStore.getState()
+    const route = selectedRoute(nav)
+
+    if (started && started.path.length > 1) {
+      const endedAt = Date.now()
+      void social.saveTrip({
+        id: crypto.randomUUID(),
+        startedAt: started.at,
+        endedAt,
+        distanceMeters: Math.round(nav.progress?.distanceAlongMeters ?? route?.distanceMeters ?? 0),
+        durationSeconds: Math.round((endedAt - started.at) / 1000),
+        fromName: null,
+        toName: nav.destination?.name ?? null,
+        profile: nav.profile,
+        path: started.path,
+      })
+    }
+    tripStart.current = null
+
     stopNavigation()
     useAppStore.getState().selectPlace(null)
-  }, [stopNavigation])
+  }, [stopNavigation, social])
 
   const providerName = getProviders().name
   const navigating = phase === 'navigating'
@@ -199,13 +245,43 @@ export default function App() {
           >
             ⬇
           </button>
+          <button
+            type="button"
+            onClick={() => setSavedOpen(true)}
+            aria-label={t('social.open')}
+            title={t('social.open')}
+            data-testid="saved-button"
+            className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-xl bg-surface text-xl text-ink shadow-lg ring-1 ring-black/5"
+          >
+            ⭐
+          </button>
           {alerts.result && <AlertStrip alerts={alerts.result.active} />}
         </div>
       </div>
 
-      {/* Report a camera — the primary path to real coverage. */}
+      {/* Report an incident — the primary path to real coverage. */}
       <div className="pointer-events-none absolute bottom-28 right-3">
-        <ReportButton onReport={alerts.addAlert} />
+        <ReportButton
+          onReport={async (kind: IncidentKind, position, bearing) => {
+            const saved = await social.report(kind, position, bearing)
+            // A camera is infrastructure, so it also joins the live alert index
+            // straight away and starts warning on this drive.
+            if (saved && kind === 'camera') {
+              alerts.addAlert({
+                id: saved.id,
+                kind: 'speed_camera',
+                position: saved.position,
+                bearing: saved.bearing,
+                speedLimitKph: null,
+                name: null,
+                source: 'community',
+                confidence: social.confidenceOf(saved),
+                updatedAt: saved.reportedAt,
+              })
+            }
+            return saved
+          }}
+        />
       </div>
 
       {/* Speed and limit, bottom-left — where a driver's eye already goes. */}
@@ -246,12 +322,24 @@ export default function App() {
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-2 p-3">
         {offlineOpen && <OfflineSheet onClose={() => setOfflineOpen(false)} />}
 
+        {savedOpen && (
+          <SavedSheet
+            social={social}
+            onClose={() => setSavedOpen(false)}
+            onPick={(place) => {
+              setSavedOpen(false)
+              useAppStore.getState().selectPlace(place)
+            }}
+          />
+        )}
+
         {navigating ? (
           <TripBar onStop={onCancel} />
         ) : (
-          !offlineOpen && (
+          !offlineOpen &&
+          !savedOpen && (
             <>
-              <PlaceCard onDirections={onDirections} />
+              <PlaceCard onDirections={onDirections} onSave={social.savePlace} />
               <RoutePreview
                 onStart={() => void startNavigation()}
                 onCancel={onCancel}

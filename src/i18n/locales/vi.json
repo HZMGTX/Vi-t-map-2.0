@@ -65,6 +65,35 @@
     "requestFailed": "Không kết nối được dịch vụ dẫn đường. Kiểm tra mạng.",
     "offlineReroute": "Đang ngoại tuyến — vẫn dẫn theo tuyến đã tải"
   },
+  "social": {
+    "report": "Báo sự cố",
+    "reported": "Đã gửi báo cáo. Cảm ơn bạn!",
+    "savedTitle": "Đã lưu",
+    "open": "Địa điểm đã lưu",
+    "places": "Địa điểm",
+    "noPlaces": "Chưa lưu địa điểm nào",
+    "trips": "Chuyến đi gần đây",
+    "noTrips": "Chưa có chuyến đi nào",
+    "reportsNearby": "Báo cáo đang hoạt động",
+    "noReports": "Chưa có báo cáo nào",
+    "remove": "Xoá",
+    "unknownDestination": "Chuyến đi",
+    "confidence": "Độ tin cậy {{percent}}%",
+    "sightings": "{{count}} lượt báo",
+    "stillThere": "Vẫn còn",
+    "gone": "Không còn",
+    "privacyNote": "Địa điểm và lịch sử chuyến đi chỉ lưu trên máy bạn, không gửi đi đâu cả.",
+    "kind": {
+      "camera": "Camera",
+      "police": "CSGT",
+      "jam": "Kẹt xe",
+      "accident": "Tai nạn",
+      "flood": "Ngập nước",
+      "hazard": "Nguy hiểm",
+      "roadwork": "Đang thi công",
+      "closure": "Cấm đường"
+    }
+  },
   "car": {
     "enter": "Chế độ lái xe",
     "exit": "Thoát chế độ lái xe",

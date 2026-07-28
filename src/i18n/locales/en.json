@@ -65,6 +65,35 @@
     "requestFailed": "Could not reach the routing service. Check your connection.",
     "offlineReroute": "Offline — still guiding on the downloaded route"
   },
+  "social": {
+    "report": "Report an incident",
+    "reported": "Report sent. Thank you!",
+    "savedTitle": "Saved",
+    "open": "Saved places",
+    "places": "Places",
+    "noPlaces": "No saved places yet",
+    "trips": "Recent trips",
+    "noTrips": "No trips yet",
+    "reportsNearby": "Active reports",
+    "noReports": "No reports yet",
+    "remove": "Remove",
+    "unknownDestination": "Trip",
+    "confidence": "{{percent}}% confidence",
+    "sightings": "{{count}} sightings",
+    "stillThere": "Still there",
+    "gone": "No longer here",
+    "privacyNote": "Places and trip history stay on your device and are never uploaded.",
+    "kind": {
+      "camera": "Camera",
+      "police": "Police",
+      "jam": "Traffic jam",
+      "accident": "Accident",
+      "flood": "Flooding",
+      "hazard": "Hazard",
+      "roadwork": "Roadworks",
+      "closure": "Road closed"
+    }
+  },
   "car": {
     "enter": "Car mode",
     "exit": "Exit car mode",

@@ -1,36 +1,47 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { Alert, AlertKind } from '@/alerts/types'
+import type { IncidentKind } from '@/social/types'
 import { useAppStore } from '@/store'
 
 /**
- * One-tap camera and hazard reporting.
+ * One-tap incident reporting.
  *
  * This is not a nice-to-have. OpenStreetMap holds roughly 46 speed cameras for
  * the whole of Vietnam against the ~3,000 a commercial database carries, and no
  * open dataset closes that gap — community contribution is the only path to
  * real coverage, which is exactly how VietMap Live's own database was built.
  *
- * Reports are stored locally and marked with `source: 'community'` and a low
- * starting confidence, so they are drawn faintly and not spoken until they have
- * been corroborated. The shared backend arrives with the social milestone.
+ * The whole flow is two taps and every target is at least 56px, because the
+ * realistic moment for using it is at a red light, not parked.
  */
 
-const REPORTABLE: AlertKind[] = [
-  'speed_camera',
-  'red_light_camera',
-  'mobile_check',
-  'accident_blackspot',
+const REPORTABLE: IncidentKind[] = [
+  'camera',
+  'police',
+  'jam',
+  'accident',
+  'flood',
+  'hazard',
+  'roadwork',
+  'closure',
 ]
 
-const ICONS: Record<string, string> = {
-  speed_camera: '📷',
-  red_light_camera: '🚦',
-  mobile_check: '👮',
-  accident_blackspot: '⚠️',
+const ICONS: Record<IncidentKind, string> = {
+  camera: '📷',
+  police: '👮',
+  jam: '🚗',
+  accident: '💥',
+  flood: '🌊',
+  hazard: '⚠️',
+  roadwork: '🚧',
+  closure: '⛔',
 }
 
-export function ReportButton({ onReport }: { onReport: (alert: Alert) => void }) {
+export function ReportButton({
+  onReport,
+}: {
+  onReport: (kind: IncidentKind, position: { lng: number; lat: number }, bearing: number | null) => Promise<unknown>
+}) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const [confirmed, setConfirmed] = useState(false)
@@ -38,24 +49,11 @@ export function ReportButton({ onReport }: { onReport: (alert: Alert) => void })
 
   if (!fix) return null
 
-  function report(kind: AlertKind) {
+  async function report(kind: IncidentKind) {
     if (!fix) return
-
-    onReport({
-      id: `community:${kind}:${Date.now()}`,
-      kind,
-      position: fix.position,
-      // Recorded facing the way the vehicle was pointing, so it will only warn
-      // drivers travelling the same direction.
-      bearing: fix.heading,
-      speedLimitKph: null,
-      name: null,
-      source: 'community',
-      // Deliberately low: a single unconfirmed report is drawn but not spoken.
-      confidence: 0.3,
-      updatedAt: Date.now(),
-    })
-
+    // Recorded facing the way the vehicle was pointing, so it only warns
+    // drivers travelling the same direction.
+    await onReport(kind, fix.position, fix.heading)
     setOpen(false)
     setConfirmed(true)
     setTimeout(() => setConfirmed(false), 2500)
@@ -67,7 +65,7 @@ export function ReportButton({ onReport }: { onReport: (alert: Alert) => void })
         data-testid="report-confirmation"
         className="pointer-events-auto rounded-xl bg-accent px-4 py-3 text-sm font-medium text-white shadow-lg"
       >
-        {t('alerts.reported')}
+        {t('social.reported')}
       </div>
     )
   }
@@ -77,20 +75,20 @@ export function ReportButton({ onReport }: { onReport: (alert: Alert) => void })
       {open && (
         <div
           data-testid="report-menu"
-          className="flex flex-col gap-1 rounded-2xl bg-surface p-2 shadow-xl ring-1 ring-black/10"
+          className="grid max-h-[60vh] grid-cols-2 gap-1 overflow-y-auto rounded-2xl bg-surface p-2 shadow-xl ring-1 ring-black/10"
         >
           {REPORTABLE.map((kind) => (
             <button
               key={kind}
               type="button"
-              onClick={() => report(kind)}
+              onClick={() => void report(kind)}
               data-testid={`report-${kind}`}
-              className="flex h-12 items-center gap-3 rounded-xl px-3 text-left text-sm font-medium text-ink hover:bg-black/5"
+              className="flex h-14 items-center gap-2 rounded-xl px-3 text-left text-sm font-medium text-ink hover:bg-black/5"
             >
               <span className="text-xl" aria-hidden="true">
                 {ICONS[kind]}
               </span>
-              {t(`alerts.${kind}`)}
+              {t(`social.kind.${kind}`)}
             </button>
           ))}
         </div>
@@ -99,9 +97,8 @@ export function ReportButton({ onReport }: { onReport: (alert: Alert) => void })
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        aria-label={t('alerts.report')}
+        aria-label={t('social.report')}
         data-testid="report-button"
-        // 56px: this gets pressed while driving, on a resistive head-unit screen.
         className="flex h-14 w-14 items-center justify-center rounded-full bg-danger text-2xl text-white shadow-xl"
       >
         {open ? '✕' : '＋'}

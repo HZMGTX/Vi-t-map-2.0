@@ -20,8 +20,8 @@ native wrapper planned for the things the web genuinely cannot do.
 | **M3** | Driver alerts (cameras, speed limits, hazards) | ✅ Done |
 | **M4** | Car mode, HUD mirror, speedometer | ✅ Done |
 | M5 | Offline maps (PMTiles) | ⏳ Next |
-| M6 | Community reports, traffic, saved places, trips | ⏳ |
-| M7 | Capacitor native wrapper | ⏳ |
+| **M6** | Community reports, saved places, trips | ✅ Done |
+| M7 | Capacitor native wrapper | ⏳ Next |
 
 ---
 
@@ -209,6 +209,30 @@ opacity, popping in abruptly. This replaces it with:
   vector data carries and a raster map simply cannot answer
 
 The `3D` control cycles flat → 45° → 65°.
+
+### Community reports
+
+Eight incident kinds (camera, police, jam, accident, flood, hazard, roadworks,
+closure), each decaying on its own schedule. A police sighting is stale within
+the hour; roadworks are not; a camera is infrastructure and never expires, it
+only gains or loses credibility. Confirmations extend a report's life, denials
+kill it, and two reports of the same kind close together in space and time merge
+into one incident rather than stacking up duplicate pins — an independent
+sighting counts as a confirmation without anyone pressing a button.
+
+A lone unconfirmed report starts at 30% confidence, below the threshold at which
+anything is spoken aloud. Abuse control without accounts: a random per-install
+id, twelve reports an hour, and no voting on your own report.
+
+Everything is stored in IndexedDB and works with no backend at all. A
+`SocialBackend` adapter (`src/social/backend.ts`) defines the optional sync
+surface, with a reference Postgres schema and RLS policies — notably no UPDATE
+policy on reports at all, so vote tallies can only change through a
+security-definer RPC rather than a client writing itself a thousand upvotes.
+Provisioning a hosted database is a billing decision, so nothing is created
+automatically.
+
+Saved places and trip history never leave the device.
 
 ### Car Mode
 

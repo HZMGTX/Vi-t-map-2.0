@@ -5,7 +5,13 @@ import { useNavStore } from '@/store/nav'
 import { haversineMeters, metersToKmString } from '@/lib/geo'
 
 /** Detail sheet for the selected destination. */
-export function PlaceCard({ onDirections }: { onDirections: (place: Place) => void }) {
+export function PlaceCard({
+  onDirections,
+  onSave,
+}: {
+  onDirections: (place: Place) => void
+  onSave: (place: Place) => Promise<void>
+}) {
   const { t } = useTranslation()
   const place = useAppStore((s) => s.selectedPlace)
   const fix = useAppStore((s) => s.fix)
@@ -50,6 +56,14 @@ export function PlaceCard({ onDirections }: { onDirections: (place: Place) => vo
           className="h-12 flex-1 rounded-xl bg-accent font-medium text-white"
         >
           {t('place.directions')}
+        </button>
+        <button
+          type="button"
+          onClick={() => void onSave(place)}
+          data-testid="save-place-button"
+          className="h-12 rounded-xl px-4 font-medium text-ink ring-1 ring-black/10"
+        >
+          {t('place.save')}
         </button>
       </div>
     </div>
