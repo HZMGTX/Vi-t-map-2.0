@@ -17,6 +17,8 @@ import { useAlerts } from '@/alerts/useAlerts'
 import { AlertStrip, SpeedPanel } from '@/ui/AlertStrip'
 import { ReportButton } from '@/ui/ReportButton'
 import { CarMode } from '@/car/CarMode'
+import { OfflineSheet } from '@/ui/OfflineSheet'
+import { useOnlineStatus } from '@/offline/useOffline'
 import { alertPhrase, overSpeedPhrase } from '@/voice/phrases'
 import { PRIORITY } from '@/voice/queue'
 
@@ -37,6 +39,8 @@ export default function App() {
   const alerts = useAlerts(true)
   const spokenOverSpeedAt = useRef(0)
   const [carMode, setCarMode] = useState(false)
+  const [offlineOpen, setOfflineOpen] = useState(false)
+  const { online } = useOnlineStatus()
 
   // Entering car mode automatically once guidance starts is what S2 does on a
   // head unit, and it is what a driver wants: they are not going to reach for
@@ -162,6 +166,16 @@ export default function App() {
           >
             🚗
           </button>
+          <button
+            type="button"
+            onClick={() => setOfflineOpen(true)}
+            aria-label={t('offline.open')}
+            title={t('offline.open')}
+            data-testid="offline-button"
+            className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-xl bg-surface text-xl text-ink shadow-lg ring-1 ring-black/5"
+          >
+            ⬇
+          </button>
           {alerts.result && <AlertStrip alerts={alerts.result.active} />}
         </div>
       </div>
@@ -182,30 +196,46 @@ export default function App() {
         </div>
       )}
 
-      {(locationError || routeErrorText) && (
-        <div className="pointer-events-none absolute inset-x-0 top-24 flex justify-center px-3">
-          <p
-            data-testid="error-banner"
-            className="pointer-events-auto rounded-xl bg-danger px-4 py-2 text-sm text-white shadow-lg"
-          >
-            {routeErrorText ?? locationError}
-          </p>
+      {(locationError || routeErrorText || !online) && (
+        <div className="pointer-events-none absolute inset-x-0 top-24 flex flex-col items-center gap-2 px-3">
+          {!online && (
+            <p
+              data-testid="offline-banner"
+              className="pointer-events-auto rounded-xl bg-ink px-4 py-2 text-sm text-canvas shadow-lg"
+            >
+              {/* While navigating, say what still works rather than just
+                  announcing the loss — the cached route keeps guiding. */}
+              {navigating ? t('offline.degradedReroute') : t('offline.banner')}
+            </p>
+          )}
+          {(locationError || routeErrorText) && (
+            <p
+              data-testid="error-banner"
+              className="pointer-events-auto rounded-xl bg-danger px-4 py-2 text-sm text-white shadow-lg"
+            >
+              {routeErrorText ?? locationError}
+            </p>
+          )}
         </div>
       )}
 
       {/* Bottom sheets. */}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-2 p-3">
+        {offlineOpen && <OfflineSheet onClose={() => setOfflineOpen(false)} />}
+
         {navigating ? (
           <TripBar onStop={onCancel} />
         ) : (
-          <>
-            <PlaceCard onDirections={onDirections} />
-            <RoutePreview
-              onStart={() => void startNavigation()}
-              onCancel={onCancel}
-              onProfileChange={onProfileChange}
-            />
-          </>
+          !offlineOpen && (
+            <>
+              <PlaceCard onDirections={onDirections} />
+              <RoutePreview
+                onStart={() => void startNavigation()}
+                onCancel={onCancel}
+                onProfileChange={onProfileChange}
+              />
+            </>
+          )
         )}
 
         {phase === 'idle' && (

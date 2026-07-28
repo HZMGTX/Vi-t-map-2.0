@@ -111,6 +111,18 @@
     "hint": "Add to your home screen to use it like a native app"
   },
   "offline": {
-    "banner": "Offline — showing saved map data"
+    "banner": "Offline — showing saved map data",
+    "title": "Offline maps",
+    "subtitle": "Download areas to use with no connection",
+    "open": "Offline maps",
+    "download": "Download",
+    "remove": "Remove",
+    "cancel": "Cancel",
+    "storageUsed": "{{used}} of {{quota}} used",
+    "notPersisted": "The browser may delete this data when storage runs low.",
+    "tileEstimate": "{{tiles}} tiles · about {{size}}",
+    "routingCaveat": "Maps and alerts work offline. Route calculation still needs a connection — an already-calculated route keeps guiding, and re-routing resumes once you are back online.",
+    "policyNote": "Tiles come from OpenStreetMap. Please download modestly and respect their usage policy.",
+    "degradedReroute": "No connection — still guiding on the downloaded route. Re-routing will resume when you're back online."
   }
 }

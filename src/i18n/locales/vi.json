@@ -111,6 +111,18 @@
     "hint": "Cài lên màn hình chính để dùng như ứng dụng thật"
   },
   "offline": {
-    "banner": "Đang ngoại tuyến — bản đồ dùng dữ liệu đã lưu"
+    "banner": "Đang ngoại tuyến — bản đồ dùng dữ liệu đã lưu",
+    "title": "Bản đồ ngoại tuyến",
+    "subtitle": "Tải trước khu vực để dùng khi không có mạng",
+    "open": "Bản đồ ngoại tuyến",
+    "download": "Tải về",
+    "remove": "Xoá",
+    "cancel": "Huỷ",
+    "storageUsed": "Đã dùng {{used}} / {{quota}}",
+    "notPersisted": "Trình duyệt có thể tự xoá dữ liệu này khi thiếu dung lượng.",
+    "tileEstimate": "{{tiles}} ô bản đồ · khoảng {{size}}",
+    "routingCaveat": "Bản đồ và cảnh báo hoạt động ngoại tuyến. Việc tìm đường vẫn cần mạng — tuyến đã tính sẵn vẫn dẫn được, và sẽ tự tìm lại đường khi có mạng trở lại.",
+    "policyNote": "Dữ liệu ô bản đồ từ OpenStreetMap. Vui lòng tải vừa phải và tôn trọng chính sách sử dụng của họ.",
+    "degradedReroute": "Không có mạng — vẫn dẫn theo tuyến đã tải. Sẽ tìm lại đường khi có mạng."
   }
 }

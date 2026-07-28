@@ -271,7 +271,22 @@ await shoot('09-hud-mirror', {
   },
 })
 
-await shoot('10-phone-390x844', { width: 390, height: 844, theme: 'day' })
+await shoot('10-offline-manager', {
+  width: 1280,
+  height: 800,
+  theme: 'day',
+  steps: async (page) => {
+    await page.locator('[data-testid=offline-button]').click()
+    await page.waitForTimeout(2000)
+    const sheet = page.locator('[data-testid=offline-sheet]')
+    console.log(
+      '   offline regions:',
+      (await sheet.textContent())?.replace(/\s+/g, ' ').slice(0, 160),
+    )
+  },
+})
+
+await shoot('11-phone-390x844', { width: 390, height: 844, theme: 'day' })
 
 await browser.close()
 console.log('\nDone.')
