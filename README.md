@@ -52,7 +52,7 @@ refactor.
 
 | Concern | Service | Notes |
 |---|---|---|
-| Tiles | OpenStreetMap raster | Day/night via raster colour ops, no second tile source |
+| Tiles | OpenFreeMap vector (default), OpenStreetMap raster (fallback) | Vector enables 3D buildings, true night styling and tap-to-inspect |
 | Search | Photon + Nominatim | Handles Vietnamese without diacritics: `Ben Thanh` → `Chợ Bến Thành` |
 | Routing | Valhalla | **Native Vietnamese instructions** (`Rẽ phải vào Lê Thánh Tôn`), plus motorcycle and truck costing |
 | Traffic | none | No free live-traffic feed exists for Vietnam; the control is hidden rather than shown empty |
@@ -187,6 +187,28 @@ The seed is non-destructive: if an Overpass layer times out, the previous run's
 data for that layer is kept and the failure is reported, rather than silently
 shipping a database missing its cameras. The script exits non-zero if the camera
 count collapses.
+
+### 3D buildings
+
+Vector tiles carry real geometry, so the map tilts into a true 3D city rather
+than a flat picture. Zoom goes to 21 — vector tiles overzoom cleanly past their
+cut zoom, so you can get right down onto an individual house without the
+basemap turning to mush.
+
+The base style ships a serviceable extrusion layer: one flat grey at 80%
+opacity, popping in abruptly. This replaces it with:
+
+- **height-graded colour**, so a dense district reads as a skyline instead of a
+  slab
+- **vertical wall shading**, which is what gives the extrusions apparent depth
+- **smooth emergence** — height and opacity interpolate across a zoom range
+  rather than snapping on
+- **a much darker night ramp**, because a wall of brightly lit buildings
+  reflects off the windscreen and wrecks a driver's dark adaptation
+- **tap a building** to get its height and estimated storey count, which the
+  vector data carries and a raster map simply cannot answer
+
+The `3D` control cycles flat → 45° → 65°.
 
 ### Car Mode
 

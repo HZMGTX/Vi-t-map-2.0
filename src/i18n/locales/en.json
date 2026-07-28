@@ -25,7 +25,20 @@
     "zoomOut": "Zoom out",
     "permissionDenied": "Location permission denied. Re-enable it in your browser settings.",
     "positionUnavailable": "Position unavailable. Check your GPS.",
-    "timeout": "Locating timed out. Try again."
+    "timeout": "Locating timed out. Try again.",
+    "tilt": "Tilt map (3D)"
+  },
+  "building": {
+    "title": "Building",
+    "height": "{{height}} m tall",
+    "floors": "about {{floors}} floors",
+    "unknownHeight": "No height data",
+    "hint": "Tap a building for details"
+  },
+  "basemap": {
+    "label": "Map style",
+    "vector": "3D vector",
+    "raster": "Raster (lighter)"
   },
   "theme": {
     "day": "Day",

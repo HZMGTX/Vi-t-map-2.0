@@ -19,6 +19,7 @@ import { ReportButton } from '@/ui/ReportButton'
 import { CarMode } from '@/car/CarMode'
 import { OfflineSheet } from '@/ui/OfflineSheet'
 import { useOnlineStatus } from '@/offline/useOffline'
+import type { BuildingInfo } from '@/ui/BuildingsLayer'
 import { alertPhrase, overSpeedPhrase } from '@/voice/phrases'
 import { PRIORITY } from '@/voice/queue'
 
@@ -40,6 +41,7 @@ export default function App() {
   const spokenOverSpeedAt = useRef(0)
   const [carMode, setCarMode] = useState(false)
   const [offlineOpen, setOfflineOpen] = useState(false)
+  const [building, setBuilding] = useState<BuildingInfo | null>(null)
   const { online } = useOnlineStatus()
 
   // Entering car mode automatically once guidance starts is what S2 does on a
@@ -135,7 +137,28 @@ export default function App() {
 
   return (
     <div className="relative h-dvh w-full overflow-hidden bg-canvas">
-      <MapCanvas nearbyAlerts={alerts.result?.active.map((a) => a.alert) ?? []} />
+      <MapCanvas
+        nearbyAlerts={alerts.result?.active.map((a) => a.alert) ?? []}
+        onBuildingTap={setBuilding}
+      />
+
+      {building && !carMode && (
+        <div className="pointer-events-none absolute inset-x-0 top-24 flex justify-center px-3">
+          <div
+            data-testid="building-card"
+            className="pointer-events-auto rounded-xl bg-surface px-4 py-3 shadow-lg ring-1 ring-black/10"
+          >
+            <div className="font-medium text-ink">{building.name ?? t('building.title')}</div>
+            <div className="text-sm text-ink-muted">
+              {building.heightMeters !== null
+                ? `${t('building.height', { height: Math.round(building.heightMeters) })}${
+                    building.floors ? ` · ${t('building.floors', { floors: building.floors })}` : ''
+                  }`
+                : t('building.unknownHeight')}
+            </div>
+          </div>
+        </div>
+      )}
 
       {carMode && (
         <CarMode

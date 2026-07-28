@@ -25,7 +25,20 @@
     "zoomOut": "Thu nhỏ",
     "permissionDenied": "Bạn đã từ chối quyền truy cập vị trí. Hãy bật lại trong cài đặt trình duyệt.",
     "positionUnavailable": "Không xác định được vị trí. Kiểm tra GPS.",
-    "timeout": "Định vị quá lâu. Thử lại."
+    "timeout": "Định vị quá lâu. Thử lại.",
+    "tilt": "Nghiêng bản đồ (3D)"
+  },
+  "building": {
+    "title": "Toà nhà",
+    "height": "Cao {{height}} m",
+    "floors": "khoảng {{floors}} tầng",
+    "unknownHeight": "Chưa có dữ liệu chiều cao",
+    "hint": "Chạm vào toà nhà để xem chi tiết"
+  },
+  "basemap": {
+    "label": "Kiểu bản đồ",
+    "vector": "Vector 3D",
+    "raster": "Ảnh (nhẹ hơn)"
   },
   "theme": {
     "day": "Ban ngày",

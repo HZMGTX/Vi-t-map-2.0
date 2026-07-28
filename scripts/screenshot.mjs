@@ -124,12 +124,13 @@ async function shoot(name, { width, height, theme, steps }) {
   // Let tiles settle; MapLibre paints progressively.
   await page.waitForTimeout(6000)
 
-  if (theme === 'night') {
-    // auto -> day -> night
+  // The theme control cycles auto -> day -> night -> auto. Leaving it on auto
+  // would make these shots depend on the time of day in Vietnam, so pin it.
+  const clicks = theme === 'night' ? 2 : 1
+  for (let i = 0; i < clicks; i++) {
     await page.locator('[data-testid=theme-button]').click()
-    await page.locator('[data-testid=theme-button]').click()
-    await page.waitForTimeout(4000)
   }
+  await page.waitForTimeout(4000)
 
   if (steps) await steps(page)
 
@@ -286,7 +287,36 @@ await shoot('10-offline-manager', {
   },
 })
 
-await shoot('11-phone-390x844', { width: 390, height: 844, theme: 'day' })
+// 3D buildings: zoom right down onto District 1 and tilt.
+async function zoomToBuildings(page, pitchClicks) {
+  await page.evaluate(() => {
+    // Drive the map directly to a dense block so the shot is deterministic.
+    const el = document.querySelector('[data-testid=map-canvas]')
+    const map = el && el._vmMap
+    if (map) map.jumpTo({ center: [106.7009, 10.7769], zoom: 17 })
+  })
+  for (let i = 0; i < pitchClicks; i++) {
+    await page.locator('[data-testid=tilt-button]').click()
+    await page.waitForTimeout(1200)
+  }
+  await page.waitForTimeout(7000)
+}
+
+await shoot('11-3d-buildings-day', {
+  width: 1280,
+  height: 800,
+  theme: 'day',
+  steps: (page) => zoomToBuildings(page, 2),
+})
+
+await shoot('12-3d-buildings-night', {
+  width: 1280,
+  height: 800,
+  theme: 'night',
+  steps: (page) => zoomToBuildings(page, 2),
+})
+
+await shoot('13-phone-390x844', { width: 390, height: 844, theme: 'day' })
 
 await browser.close()
 console.log('\nDone.')

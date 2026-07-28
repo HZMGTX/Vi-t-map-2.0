@@ -10,6 +10,7 @@ export function MapControls() {
   const locating = useAppStore((s) => s.locating)
   const themeMode = useAppStore((s) => s.themeMode)
   const theme = useAppStore((s) => s.theme)
+  const pitch = useAppStore((s) => s.pitch)
 
   async function recentre() {
     const store = useAppStore.getState()
@@ -91,6 +92,19 @@ export function MapControls() {
         <span className="absolute -bottom-1 text-[9px] font-semibold uppercase tracking-wide">
           {themeMode === 'auto' ? 'AUTO' : ''}
         </span>
+      </ControlButton>
+
+      <ControlButton
+        onClick={() => {
+          // Off → moderate lean → steep street-level view → off.
+          const next = pitch === 0 ? 45 : pitch === 45 ? 65 : 0
+          useAppStore.getState().setPitch(next)
+        }}
+        label={t('map.tilt')}
+        active={pitch > 0}
+        testId="tilt-button"
+      >
+        <span className="text-sm font-bold">3D</span>
       </ControlButton>
 
       <ControlButton onClick={toggleLanguage} label={t('lang.label')} testId="lang-button">

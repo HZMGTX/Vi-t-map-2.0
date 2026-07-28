@@ -20,6 +20,8 @@ export interface AppState {
   // Map
   theme: MapTheme
   themeMode: 'auto' | 'day' | 'night'
+  /** Camera tilt in degrees. Above zero the map reads as 3D. */
+  pitch: number
 
   // Search
   query: string
@@ -37,6 +39,7 @@ export interface AppState {
   setLocationError: (message: string | null) => void
   setTheme: (theme: MapTheme) => void
   setThemeMode: (mode: 'auto' | 'day' | 'night') => void
+  setPitch: (pitch: number) => void
   setQuery: (query: string) => void
   setSuggestions: (suggestions: Suggestion[]) => void
   setSearching: (searching: boolean) => void
@@ -53,6 +56,7 @@ export const useAppStore = create<AppState>((set) => ({
 
   theme: 'day',
   themeMode: 'auto',
+  pitch: 0,
 
   query: '',
   suggestions: [],
@@ -68,6 +72,7 @@ export const useAppStore = create<AppState>((set) => ({
   setLocationError: (locationError) => set({ locationError }),
   setTheme: (theme) => set({ theme }),
   setThemeMode: (themeMode) => set({ themeMode }),
+  setPitch: (pitch) => set({ pitch }),
   setQuery: (query) => set({ query }),
   setSuggestions: (suggestions) => set({ suggestions }),
   setSearching: (searching) => set({ searching }),

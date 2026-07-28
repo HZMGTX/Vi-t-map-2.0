@@ -5,6 +5,7 @@ import { DEFAULT_CENTER, DEFAULT_ZOOM, useAppStore } from '@/store'
 import { selectedRoute, useNavStore } from '@/store/nav'
 import { clearRoutes, ensureRouteLayers, fitRoute, setRoutes } from './RouteLayer'
 import { ensureAlertLayers, setAlerts } from './AlertLayer'
+import { addBuildings, buildingAt, type BuildingInfo } from './BuildingsLayer'
 import type { Alert } from '@/alerts/types'
 
 /**
@@ -15,13 +16,20 @@ import type { Alert } from '@/alerts/types'
  * React render. Only genuinely structural changes (theme, selected place) go
  * through hooks.
  */
-export function MapCanvas({ nearbyAlerts = [] }: { nearbyAlerts?: Alert[] }) {
+export function MapCanvas({
+  nearbyAlerts = [],
+  onBuildingTap,
+}: {
+  nearbyAlerts?: Alert[]
+  onBuildingTap?: (info: BuildingInfo | null) => void
+}) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const mapRef = useRef<MapLibreMap | null>(null)
   const puckRef = useRef<maplibregl.Marker | null>(null)
   const destMarkerRef = useRef<maplibregl.Marker | null>(null)
 
   const theme = useAppStore((s) => s.theme)
+  const pitch = useAppStore((s) => s.pitch)
   const selectedPlace = useAppStore((s) => s.selectedPlace)
   const routes = useNavStore((s) => s.routes)
   const selectedRouteId = useNavStore((s) => s.selectedRouteId)
@@ -38,6 +46,11 @@ export function MapCanvas({ nearbyAlerts = [] }: { nearbyAlerts?: Alert[] }) {
       center: [DEFAULT_CENTER.lng, DEFAULT_CENTER.lat],
       zoom: DEFAULT_ZOOM,
       attributionControl: false,
+      // Vector tiles overzoom cleanly past their cut zoom, so the map keeps
+      // going well beyond where a raster basemap turns to mush — this is what
+      // lets you get right down onto an individual house.
+      maxZoom: 21,
+      maxPitch: 75,
       // Head units are often low-powered; skip the extra work when unsupported.
       antialias: false,
     })
@@ -53,10 +66,22 @@ export function MapCanvas({ nearbyAlerts = [] }: { nearbyAlerts?: Alert[] }) {
     map.on('dragstart', () => useAppStore.getState().setFollowing(false))
 
     mapRef.current = map
+    // Exposed for the screenshot harness and for debugging in the console;
+    // nothing in the app reads it.
+    ;(containerRef.current as HTMLDivElement & { _vmMap?: MapLibreMap })._vmMap = map
 
     map.on('load', () => {
+      // Buildings first, so the route and alert layers draw above them.
+      addBuildings(map, useAppStore.getState().theme)
       ensureRouteLayers(map)
       ensureAlertLayers(map)
+    })
+
+    // Tapping a building reports what it is — height and estimated storeys,
+    // which the vector data carries and a raster map simply cannot answer.
+    map.on('click', (e) => {
+      if (!onBuildingTap) return
+      onBuildingTap(buildingAt(map, e.point))
     })
 
     // Drive the camera from the position stream without re-rendering React.
@@ -108,19 +133,33 @@ export function MapCanvas({ nearbyAlerts = [] }: { nearbyAlerts?: Alert[] }) {
   }, [])
 
   // --- theme changes --------------------------------------------------------
+  // The desired theme is held in a ref so a deferred apply always uses the
+  // latest value. Capturing `theme` in the closure meant that when the user
+  // switched themes while a style was still loading, a stale handler would fire
+  // afterwards and revert the map — the style visibly refused to change.
+  const desiredThemeRef = useRef(theme)
+
   useEffect(() => {
+    desiredThemeRef.current = theme
     const map = mapRef.current
     if (!map) return
-    const providers = getProviders()
-    // Diffed style swap: a full reload flashes white, which at night is genuinely
-    // dangerous for a driver. Diffing only works once the first style has
-    // finished loading, so wait for it rather than logging a warning and
-    // rebuilding from scratch.
-    const apply = () =>
-      map.setStyle(providers.tiles.getStyle(theme) as StyleSpecification, { diff: true })
 
-    if (map.isStyleLoaded()) apply()
-    else map.once('styledata', apply)
+    // setStyle is safe to call at any point — MapLibre handles an in-flight
+    // load itself. An earlier version gated this on isStyleLoaded() and
+    // deferred to a `styledata` listener otherwise, which deadlocked: while
+    // vector tiles are still arriving isStyleLoaded() is false, but once the
+    // style has settled `styledata` never fires again, so the deferred swap
+    // never ran and the theme visibly refused to change.
+    map.setStyle(getProviders().tiles.getStyle(theme) as StyleSpecification, { diff: true })
+
+    // A style swap discards custom layers, so everything we added has to be
+    // reinstated once the new style has settled. The ref is read at fire time
+    // so a rapid second switch doesn't reinstate against a stale theme.
+    map.once('idle', () => {
+      addBuildings(map, desiredThemeRef.current)
+      ensureRouteLayers(map)
+      ensureAlertLayers(map)
+    })
   }, [theme])
 
   // --- selected destination pin ---------------------------------------------
@@ -166,6 +205,23 @@ export function MapCanvas({ nearbyAlerts = [] }: { nearbyAlerts?: Alert[] }) {
     if (map.isStyleLoaded()) draw()
     else map.once('load', draw)
   }, [routes, selectedRouteId, phase])
+
+  // --- camera tilt ----------------------------------------------------------
+  useEffect(() => {
+    const map = mapRef.current
+    if (!map) return
+    // Only drive the tilt while browsing; the follow camera owns pitch during
+    // navigation and the two would fight.
+    if (useNavStore.getState().phase === 'navigating') return
+
+    map.easeTo({
+      pitch,
+      // Tilting at low zoom shows nothing but horizon, so lean in far enough
+      // that buildings are actually in view.
+      zoom: pitch > 0 ? Math.max(map.getZoom(), 16) : map.getZoom(),
+      duration: 600,
+    })
+  }, [pitch])
 
   // --- alert pins -----------------------------------------------------------
   useEffect(() => {

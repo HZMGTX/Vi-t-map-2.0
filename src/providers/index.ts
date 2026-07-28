@@ -1,5 +1,6 @@
 import type { ProviderBundle } from './types'
 import { openTileProvider } from './open/tiles'
+import { openVectorTileProvider } from './open/vector'
 import { openSearchProvider } from './open/search'
 import { openRoutingProvider } from './open/routing'
 import { createVietmapBundle } from './vietmap'
@@ -17,10 +18,32 @@ export * from './types'
 
 export type ProviderName = 'open' | 'vietmap'
 
+/**
+ * Which basemap the open stack draws.
+ *
+ * Vector is the default because it is what makes 3D buildings, true night
+ * styling and tap-to-inspect possible — raster tiles are flat pictures. Raster
+ * remains available as a fallback for very old WebViews that struggle with
+ * vector rendering, which some cheap car head units do.
+ */
+export type Basemap = 'vector' | 'raster'
+
+const BASEMAP_KEY = 'vietmap.basemap'
+
+export function getBasemap(): Basemap {
+  if (typeof localStorage === 'undefined') return 'vector'
+  return localStorage.getItem(BASEMAP_KEY) === 'raster' ? 'raster' : 'vector'
+}
+
+export function setBasemap(basemap: Basemap): void {
+  if (typeof localStorage !== 'undefined') localStorage.setItem(BASEMAP_KEY, basemap)
+  cached = null
+}
+
 function createOpenBundle(): ProviderBundle {
   return {
     name: 'open',
-    tiles: openTileProvider,
+    tiles: getBasemap() === 'raster' ? openTileProvider : openVectorTileProvider,
     search: openSearchProvider,
     routing: openRoutingProvider,
     // There is no free live-traffic feed for Vietnam. Returning null — rather
