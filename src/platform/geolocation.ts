@@ -124,6 +124,18 @@ function bearing(a: LngLat, b: LngLat): number {
   return (Math.atan2(y, x) / rad + 360) % 360
 }
 
+/**
+ * Picks the right source for wherever the app is running.
+ *
+ * Inside the native shell this is the Capacitor plugin, which keeps delivering
+ * fixes with the screen off; in a browser it is `watchPosition`, which does not.
+ * Nothing upstream needs to know which one it got.
+ */
+export async function createLocationSource(): Promise<LocationSource> {
+  const { isNative, NativeLocationSource } = await import('./native')
+  return isNative() ? new NativeLocationSource() : new BrowserLocationSource()
+}
+
 /** One-shot position request, used to centre the map on first load. */
 export function getCurrentPosition(): Promise<Fix> {
   return new Promise((resolve, reject) => {

@@ -83,8 +83,24 @@ export class Speaker {
   private quality: VoiceQuality = 'none'
   private heartbeat: ReturnType<typeof setInterval> | null = null
   private primed = false
+  /** True when running natively with a system Vietnamese voice available. */
+  private useNative = false
 
   async init(lang: 'vi' | 'en'): Promise<VoiceQuality> {
+    // Inside the native shell the system speech engine is preferred: many cheap
+    // Android head units expose no vi-VN voice to the WebView at all, which is
+    // precisely the case that leaves a driver with silent guidance.
+    try {
+      const { isNative, nativeSpeech } = await import('@/platform/native')
+      if (isNative() && (lang === 'en' || (await nativeSpeech.hasVietnamese()))) {
+        this.useNative = true
+        this.quality = 'native-vi'
+        return this.quality
+      }
+    } catch {
+      // Not running natively; fall through to the Web Speech API.
+    }
+
     const voices = await loadVoices()
     this.voice = pickVoice(voices, lang)
     this.quality = qualityFor(this.voice, lang)
@@ -109,8 +125,17 @@ export class Speaker {
   }
 
   speak(text: string, options: SpeakOptions): void {
+    if (text.length === 0) return
+
+    if (this.useNative) {
+      void import('@/platform/native').then(({ nativeSpeech }) =>
+        nativeSpeech.speak(text, options.lang),
+      )
+      return
+    }
+
     const s = synth()
-    if (!s || text.length === 0) return
+    if (!s) return
 
     const u = new SpeechSynthesisUtterance(text)
     if (this.voice) u.voice = this.voice
@@ -128,6 +153,10 @@ export class Speaker {
 
   /** Stop immediately — used when a higher-priority announcement arrives. */
   cancel(): void {
+    if (this.useNative) {
+      void import('@/platform/native').then(({ nativeSpeech }) => nativeSpeech.stop())
+      return
+    }
     synth()?.cancel()
     this.stopHeartbeat()
   }

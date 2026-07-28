@@ -12,9 +12,16 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "playwright test",
-    "seed:alerts": "node scripts/seed-alerts.mjs"
+    "seed:alerts": "node scripts/seed-alerts.mjs",
+    "cap:add:android": "npx cap add android",
+    "cap:sync": "npm run build && npx cap sync",
+    "cap:open:android": "npx cap open android",
+    "android:apk": "npm run cap:sync && cd android && ./gradlew assembleDebug"
   },
   "dependencies": {
+    "@capacitor-community/text-to-speech": "^5.1.0",
+    "@capacitor/core": "^6.2.1",
+    "@capacitor/geolocation": "^6.1.1",
     "@turf/along": "^7.1.0",
     "@turf/bearing": "^7.1.0",
     "@turf/distance": "^7.1.0",
@@ -32,6 +39,7 @@
     "zustand": "^5.0.2"
   },
   "devDependencies": {
+    "@capacitor/cli": "^6.2.1",
     "@playwright/test": "^1.49.1",
     "@testing-library/react": "^16.1.0",
     "@types/geojson": "^7946.0.14",

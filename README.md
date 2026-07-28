@@ -21,7 +21,7 @@ native wrapper planned for the things the web genuinely cannot do.
 | **M4** | Car mode, HUD mirror, speedometer | ✅ Done |
 | M5 | Offline maps (PMTiles) | ⏳ Next |
 | **M6** | Community reports, saved places, trips | ✅ Done |
-| M7 | Capacitor native wrapper | ⏳ Next |
+| **M7** | Capacitor native wrapper | ✅ Code done, unbuildable here |
 
 ---
 
@@ -84,6 +84,45 @@ Note that a key shipped in a browser build is public. For production, proxy
 these calls through your own backend and restrict the key by referrer.
 
 ---
+
+## Native build (Android)
+
+The APK is the real distribution channel for Vietnamese car head units — many
+have no Play Services, so sideloading is how software actually gets onto them,
+exactly as VietMap S2 is installed.
+
+```bash
+npm run cap:add:android    # once, generates android/
+npm run cap:sync           # build the web app and copy it into the shell
+npm run android:apk        # assembleDebug
+```
+
+The `android/` directory is generated rather than committed, which is the
+standard Capacitor layout.
+
+What wrapping actually buys:
+
+- **Background GPS.** Browsers suspend `watchPosition` once the page is hidden,
+  which ends navigation the moment the screen turns off. This is the single
+  biggest reason to ship natively.
+- **A guaranteed Vietnamese voice**, using the system speech engine. Many cheap
+  head units expose no `vi-VN` voice to the WebView at all, leaving a driver
+  with silent guidance.
+- **Plain-HTTP access**, which dashcam Wi-Fi APIs use and browsers block as
+  mixed content.
+
+All of it sits behind runtime checks and dynamic imports, so a plain web build
+never downloads or evaluates the native code.
+
+> ⚠️ **This milestone cannot be verified in this environment.** There is no
+> Android SDK, no Gradle Android toolchain and no emulator here, so the wrapper
+> code compiles and typechecks but has never been run on a device. Treat it as
+> unproven until someone builds the APK.
+
+Still out of scope rather than half-implemented: **Android Auto / CarPlay**
+projection needs a separate native app against the Car App Library plus Google's
+approval for the navigation category, and **OBD-II** needs Bluetooth
+Classic/SPP, which Capacitor does not provide out of the box.
 
 ## Honest limitations
 

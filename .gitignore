@@ -22,3 +22,7 @@ public/data/*.generated.json
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Capacitor native platforms are generated, not committed
+/android
+/ios

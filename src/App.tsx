@@ -10,7 +10,7 @@ import { useDayNight } from '@/hooks/useDayNight'
 import { useAppStore } from '@/store'
 import { useNavStore } from '@/store/nav'
 import { useNavigation } from '@/nav/useNavigation'
-import { BrowserLocationSource } from '@/platform/geolocation'
+import { createLocationSource } from '@/platform/geolocation'
 import { getProviders } from '@/providers'
 import type { Place, RouteProfile } from '@/providers/types'
 import { useAlerts } from '@/alerts/useAlerts'
@@ -62,20 +62,34 @@ export default function App() {
   // Continuous position tracking for the whole session. Errors are surfaced,
   // not swallowed — a driver needs to know why the puck isn't moving.
   useEffect(() => {
-    const source = new BrowserLocationSource()
-    source.start(
-      (fix) => useAppStore.getState().setFix(fix),
-      (kind) => {
-        const key =
-          kind === 'permission-denied'
-            ? 'map.permissionDenied'
-            : kind === 'timeout'
-              ? 'map.timeout'
-              : 'map.positionUnavailable'
-        useAppStore.getState().setLocationError(t(key))
-      },
-    )
-    return () => source.stop()
+    let source: { stop: () => void } | null = null
+    let cancelled = false
+
+    void (async () => {
+      // Native when wrapped, browser otherwise — the native source keeps
+      // reporting with the screen off, which the browser one cannot.
+      const created = await createLocationSource()
+      if (cancelled) return
+      source = created
+
+      created.start(
+        (fix) => useAppStore.getState().setFix(fix),
+        (kind) => {
+          const key =
+            kind === 'permission-denied'
+              ? 'map.permissionDenied'
+              : kind === 'timeout'
+                ? 'map.timeout'
+                : 'map.positionUnavailable'
+          useAppStore.getState().setLocationError(t(key))
+        },
+      )
+    })()
+
+    return () => {
+      cancelled = true
+      source?.stop()
+    }
   }, [t])
 
   // Speak alerts through the same queue as maneuvers so they can never overlap.
