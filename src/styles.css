@@ -1,0 +1,106 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Theming is done with CSS custom properties swapped on <html data-theme>, not
+ * with a React re-render. That keeps the day/night transition free of layout
+ * work while the map is animating.
+ */
+:root,
+:root[data-theme='day'] {
+  --vm-canvas: #e8e4dd;
+  --vm-surface: #ffffff;
+  --vm-ink: #0f172a;
+  --vm-ink-muted: #64748b;
+  --vm-accent: #0b6bcb;
+  --vm-danger: #b91c1c;
+}
+
+:root[data-theme='night'] {
+  --vm-canvas: #0b1120;
+  --vm-surface: #16203a;
+  --vm-ink: #e8eefc;
+  --vm-ink-muted: #94a3b8;
+  --vm-accent: #4c9aff;
+  --vm-danger: #f87171;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family:
+    'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    'Noto Sans', sans-serif;
+  color: var(--vm-ink);
+  background: var(--vm-canvas);
+  /* Stop the whole page rubber-banding when a sheet is dragged. */
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* --- vehicle puck --------------------------------------------------------- */
+
+.vm-puck {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+}
+
+.vm-puck__halo {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: var(--vm-accent);
+  opacity: 0.22;
+  animation: vm-pulse 2.4s ease-out infinite;
+}
+
+.vm-puck__dot {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: var(--vm-accent);
+  box-shadow: 0 0 0 3px #fff, 0 1px 4px rgb(0 0 0 / 0.4);
+}
+
+@keyframes vm-pulse {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.35;
+  }
+  70% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Drivers get motion sickness from a pulsing dot; respect the OS setting. */
+@media (prefers-reduced-motion: reduce) {
+  .vm-puck__halo {
+    animation: none;
+  }
+}
+
+/* --- maplibre overrides --------------------------------------------------- */
+
+.maplibregl-ctrl-attrib,
+.maplibregl-ctrl-group {
+  background: var(--vm-surface) !important;
+  color: var(--vm-ink) !important;
+}
+
+.maplibregl-ctrl-attrib a {
+  color: var(--vm-ink-muted) !important;
+}

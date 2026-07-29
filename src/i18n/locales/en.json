@@ -1,0 +1,170 @@
+{
+  "app": {
+    "name": "VietMap 2.0",
+    "tagline": "Smart navigation for cars and motorbikes"
+  },
+  "search": {
+    "placeholder": "Search places, addresses...",
+    "noResults": "No results found",
+    "searching": "Searching...",
+    "clear": "Clear",
+    "recent": "Recent searches",
+    "errorHint": "Could not reach the search service. Check your connection."
+  },
+  "place": {
+    "directions": "Directions",
+    "save": "Save",
+    "share": "Share",
+    "distanceAway": "{{distance}} away",
+    "close": "Close"
+  },
+  "map": {
+    "locate": "My location",
+    "locating": "Locating...",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "permissionDenied": "Location permission denied. Re-enable it in your browser settings.",
+    "positionUnavailable": "Position unavailable. Check your GPS.",
+    "timeout": "Locating timed out. Try again.",
+    "tilt": "Tilt map (3D)"
+  },
+  "building": {
+    "title": "Building",
+    "height": "{{height}} m tall",
+    "floors": "about {{floors}} floors",
+    "unknownHeight": "No height data",
+    "hint": "Tap a building for details"
+  },
+  "basemap": {
+    "label": "Map style",
+    "vector": "3D vector",
+    "raster": "Raster (lighter)"
+  },
+  "theme": {
+    "day": "Day",
+    "night": "Night",
+    "toggle": "Toggle theme"
+  },
+  "lang": {
+    "toggle": "Tiếng Việt",
+    "label": "Language"
+  },
+  "nav": {
+    "start": "Start navigation",
+    "stop": "End",
+    "planning": "Finding a route...",
+    "fastest": "Fastest",
+    "hasTolls": "has tolls",
+    "eta": "arrive",
+    "arrived": "You have arrived",
+    "recalculating": "Recalculating...",
+    "mute": "Mute",
+    "unmute": "Unmute",
+    "noPosition": "Your position isn't known yet. Turn on GPS and try again.",
+    "noRoute": "No route could be found to this place.",
+    "requestFailed": "Could not reach the routing service. Check your connection.",
+    "offlineReroute": "Offline — still guiding on the downloaded route"
+  },
+  "social": {
+    "report": "Report an incident",
+    "reported": "Report sent. Thank you!",
+    "savedTitle": "Saved",
+    "open": "Saved places",
+    "places": "Places",
+    "noPlaces": "No saved places yet",
+    "trips": "Recent trips",
+    "noTrips": "No trips yet",
+    "reportsNearby": "Active reports",
+    "noReports": "No reports yet",
+    "remove": "Remove",
+    "unknownDestination": "Trip",
+    "confidence": "{{percent}}% confidence",
+    "sightings": "{{count}} sightings",
+    "stillThere": "Still there",
+    "gone": "No longer here",
+    "privacyNote": "Places and trip history stay on your device and are never uploaded.",
+    "kind": {
+      "camera": "Camera",
+      "police": "Police",
+      "jam": "Traffic jam",
+      "accident": "Accident",
+      "flood": "Flooding",
+      "hazard": "Hazard",
+      "roadwork": "Roadworks",
+      "closure": "Road closed"
+    }
+  },
+  "car": {
+    "enter": "Car mode",
+    "exit": "Exit car mode",
+    "hud": "Windscreen HUD",
+    "hudExitHint": "Tap anywhere to leave HUD",
+    "flip": "Flip axis",
+    "noRoute": "No route yet",
+    "wakeLockUnavailable": "Can't keep the screen awake on this device. Disable auto-lock manually."
+  },
+  "alerts": {
+    "speed_camera": "Speed camera",
+    "red_light_camera": "Red light camera",
+    "mobile_check": "Frequent speed checks",
+    "speed_limit": "Speed limit",
+    "railway_crossing": "Railway crossing",
+    "tunnel": "Tunnel",
+    "school_zone": "School zone",
+    "residential_zone": "Residential area",
+    "no_overtaking": "No overtaking",
+    "accident_blackspot": "Accident blackspot",
+    "toll_gate": "Toll gate",
+    "overSpeed": "Over the limit",
+    "source": {
+      "osm": "OpenStreetMap",
+      "community": "Community",
+      "import": "Imported",
+      "vietmap": "VietMap",
+      "user": "Added by you"
+    },
+    "coverage": "{{count}} alerts loaded",
+    "coverageNote": "OpenStreetMap camera coverage in Vietnam is far below reality. You can add cameras yourself to improve it.",
+    "report": "Report a camera here",
+    "reported": "Alert added"
+  },
+  "profile": {
+    "car": "Car",
+    "motorbike": "Motorbike",
+    "truck": "Truck",
+    "container": "Container",
+    "foot": "Walk",
+    "bicycle": "Bicycle"
+  },
+  "provider": {
+    "open": "Open data (OpenStreetMap)",
+    "vietmap": "VietMap",
+    "label": "Data source"
+  },
+  "units": {
+    "km": "km",
+    "m": "m",
+    "kmh": "km/h",
+    "minute": "min",
+    "hour": "h"
+  },
+  "install": {
+    "cta": "Install app",
+    "hint": "Add to your home screen to use it like a native app"
+  },
+  "offline": {
+    "banner": "Offline — showing saved map data",
+    "title": "Offline maps",
+    "subtitle": "Download areas to use with no connection",
+    "open": "Offline maps",
+    "download": "Download",
+    "remove": "Remove",
+    "cancel": "Cancel",
+    "storageUsed": "{{used}} of {{quota}} used",
+    "notPersisted": "The browser may delete this data when storage runs low.",
+    "tileEstimate": "{{tiles}} tiles · about {{size}}",
+    "routingCaveat": "Maps and alerts work offline. Route calculation still needs a connection — an already-calculated route keeps guiding, and re-routing resumes once you are back online.",
+    "policyNote": "Tiles come from OpenStreetMap. Please download modestly and respect their usage policy.",
+    "degradedReroute": "No connection — still guiding on the downloaded route. Re-routing will resume when you're back online."
+  }
+}

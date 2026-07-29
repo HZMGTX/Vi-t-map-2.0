@@ -1,0 +1,28 @@
+node_modules/
+dist/
+dist-ssr/
+*.local
+.env
+.env.*
+!.env.example
+
+# Build/test output
+*.tsbuildinfo
+coverage/
+screenshots/
+playwright-report/
+test-results/
+
+# Generated map + alert data (rebuilt by scripts/)
+public/data/*.pmtiles
+public/data/*.generated.json
+
+.DS_Store
+*.log
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Capacitor native platforms are generated, not committed
+/android
+/ios

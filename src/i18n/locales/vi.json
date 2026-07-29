@@ -1,0 +1,170 @@
+{
+  "app": {
+    "name": "VietMap 2.0",
+    "tagline": "Dẫn đường thông minh cho ô tô và xe máy"
+  },
+  "search": {
+    "placeholder": "Tìm địa điểm, địa chỉ...",
+    "noResults": "Không tìm thấy kết quả",
+    "searching": "Đang tìm...",
+    "clear": "Xoá",
+    "recent": "Tìm kiếm gần đây",
+    "errorHint": "Không kết nối được dịch vụ tìm kiếm. Kiểm tra kết nối mạng."
+  },
+  "place": {
+    "directions": "Chỉ đường",
+    "save": "Lưu",
+    "share": "Chia sẻ",
+    "distanceAway": "cách {{distance}}",
+    "close": "Đóng"
+  },
+  "map": {
+    "locate": "Vị trí của tôi",
+    "locating": "Đang định vị...",
+    "zoomIn": "Phóng to",
+    "zoomOut": "Thu nhỏ",
+    "permissionDenied": "Bạn đã từ chối quyền truy cập vị trí. Hãy bật lại trong cài đặt trình duyệt.",
+    "positionUnavailable": "Không xác định được vị trí. Kiểm tra GPS.",
+    "timeout": "Định vị quá lâu. Thử lại.",
+    "tilt": "Nghiêng bản đồ (3D)"
+  },
+  "building": {
+    "title": "Toà nhà",
+    "height": "Cao {{height}} m",
+    "floors": "khoảng {{floors}} tầng",
+    "unknownHeight": "Chưa có dữ liệu chiều cao",
+    "hint": "Chạm vào toà nhà để xem chi tiết"
+  },
+  "basemap": {
+    "label": "Kiểu bản đồ",
+    "vector": "Vector 3D",
+    "raster": "Ảnh (nhẹ hơn)"
+  },
+  "theme": {
+    "day": "Ban ngày",
+    "night": "Ban đêm",
+    "toggle": "Đổi giao diện"
+  },
+  "lang": {
+    "toggle": "English",
+    "label": "Ngôn ngữ"
+  },
+  "nav": {
+    "start": "Bắt đầu dẫn đường",
+    "stop": "Kết thúc",
+    "planning": "Đang tìm đường...",
+    "fastest": "Nhanh nhất",
+    "hasTolls": "có thu phí",
+    "eta": "đến lúc",
+    "arrived": "Bạn đã đến nơi",
+    "recalculating": "Đang tìm lại đường...",
+    "mute": "Tắt tiếng",
+    "unmute": "Bật tiếng",
+    "noPosition": "Chưa xác định được vị trí của bạn. Bật GPS rồi thử lại.",
+    "noRoute": "Không tìm được đường đi đến điểm này.",
+    "requestFailed": "Không kết nối được dịch vụ dẫn đường. Kiểm tra mạng.",
+    "offlineReroute": "Đang ngoại tuyến — vẫn dẫn theo tuyến đã tải"
+  },
+  "social": {
+    "report": "Báo sự cố",
+    "reported": "Đã gửi báo cáo. Cảm ơn bạn!",
+    "savedTitle": "Đã lưu",
+    "open": "Địa điểm đã lưu",
+    "places": "Địa điểm",
+    "noPlaces": "Chưa lưu địa điểm nào",
+    "trips": "Chuyến đi gần đây",
+    "noTrips": "Chưa có chuyến đi nào",
+    "reportsNearby": "Báo cáo đang hoạt động",
+    "noReports": "Chưa có báo cáo nào",
+    "remove": "Xoá",
+    "unknownDestination": "Chuyến đi",
+    "confidence": "Độ tin cậy {{percent}}%",
+    "sightings": "{{count}} lượt báo",
+    "stillThere": "Vẫn còn",
+    "gone": "Không còn",
+    "privacyNote": "Địa điểm và lịch sử chuyến đi chỉ lưu trên máy bạn, không gửi đi đâu cả.",
+    "kind": {
+      "camera": "Camera",
+      "police": "CSGT",
+      "jam": "Kẹt xe",
+      "accident": "Tai nạn",
+      "flood": "Ngập nước",
+      "hazard": "Nguy hiểm",
+      "roadwork": "Đang thi công",
+      "closure": "Cấm đường"
+    }
+  },
+  "car": {
+    "enter": "Chế độ lái xe",
+    "exit": "Thoát chế độ lái xe",
+    "hud": "Chiếu lên kính lái (HUD)",
+    "hudExitHint": "Chạm bất kỳ đâu để thoát HUD",
+    "flip": "Lật chiều",
+    "noRoute": "Chưa có tuyến đường",
+    "wakeLockUnavailable": "Không giữ được màn hình sáng trên thiết bị này. Hãy tắt tự động khoá màn hình."
+  },
+  "alerts": {
+    "speed_camera": "Camera tốc độ",
+    "red_light_camera": "Camera đèn đỏ",
+    "mobile_check": "Hay kiểm tra tốc độ",
+    "speed_limit": "Tốc độ tối đa",
+    "railway_crossing": "Đường sắt",
+    "tunnel": "Hầm đường bộ",
+    "school_zone": "Khu vực trường học",
+    "residential_zone": "Khu dân cư",
+    "no_overtaking": "Cấm vượt",
+    "accident_blackspot": "Điểm đen tai nạn",
+    "toll_gate": "Trạm thu phí",
+    "overSpeed": "Quá tốc độ",
+    "source": {
+      "osm": "OpenStreetMap",
+      "community": "Cộng đồng",
+      "import": "Nhập thủ công",
+      "vietmap": "VietMap",
+      "user": "Bạn thêm"
+    },
+    "coverage": "{{count}} cảnh báo đã tải",
+    "coverageNote": "Dữ liệu camera từ OpenStreetMap còn rất ít so với thực tế. Bạn có thể tự thêm camera để cải thiện.",
+    "report": "Báo camera tại đây",
+    "reported": "Đã thêm cảnh báo"
+  },
+  "profile": {
+    "car": "Ô tô",
+    "motorbike": "Xe máy",
+    "truck": "Xe tải",
+    "container": "Container",
+    "foot": "Đi bộ",
+    "bicycle": "Xe đạp"
+  },
+  "provider": {
+    "open": "Dữ liệu mở (OpenStreetMap)",
+    "vietmap": "VietMap",
+    "label": "Nguồn dữ liệu"
+  },
+  "units": {
+    "km": "km",
+    "m": "m",
+    "kmh": "km/h",
+    "minute": "phút",
+    "hour": "giờ"
+  },
+  "install": {
+    "cta": "Cài đặt ứng dụng",
+    "hint": "Cài lên màn hình chính để dùng như ứng dụng thật"
+  },
+  "offline": {
+    "banner": "Đang ngoại tuyến — bản đồ dùng dữ liệu đã lưu",
+    "title": "Bản đồ ngoại tuyến",
+    "subtitle": "Tải trước khu vực để dùng khi không có mạng",
+    "open": "Bản đồ ngoại tuyến",
+    "download": "Tải về",
+    "remove": "Xoá",
+    "cancel": "Huỷ",
+    "storageUsed": "Đã dùng {{used}} / {{quota}}",
+    "notPersisted": "Trình duyệt có thể tự xoá dữ liệu này khi thiếu dung lượng.",
+    "tileEstimate": "{{tiles}} ô bản đồ · khoảng {{size}}",
+    "routingCaveat": "Bản đồ và cảnh báo hoạt động ngoại tuyến. Việc tìm đường vẫn cần mạng — tuyến đã tính sẵn vẫn dẫn được, và sẽ tự tìm lại đường khi có mạng trở lại.",
+    "policyNote": "Dữ liệu ô bản đồ từ OpenStreetMap. Vui lòng tải vừa phải và tôn trọng chính sách sử dụng của họ.",
+    "degradedReroute": "Không có mạng — vẫn dẫn theo tuyến đã tải. Sẽ tìm lại đường khi có mạng."
+  }
+}
