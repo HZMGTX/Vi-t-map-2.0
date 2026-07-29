@@ -43,7 +43,12 @@
   "theme": {
     "day": "Ban ngày",
     "night": "Ban đêm",
-    "toggle": "Đổi giao diện"
+    "toggle": "Giao diện",
+    "mode": {
+      "auto": "Tự động theo giờ mặt trời",
+      "day": "Luôn dùng giao diện ngày",
+      "night": "Luôn dùng giao diện đêm"
+    }
   },
   "lang": {
     "toggle": "English",
@@ -64,6 +69,33 @@
     "noRoute": "Không tìm được đường đi đến điểm này.",
     "requestFailed": "Không kết nối được dịch vụ dẫn đường. Kiểm tra mạng.",
     "offlineReroute": "Đang ngoại tuyến — vẫn dẫn theo tuyến đã tải"
+  },
+  "menu": {
+    "open": "Menu",
+    "title": "Menu",
+    "display": "Hiển thị",
+    "about": "Trợ giúp",
+    "carModeHint": "Màn hình lớn, dễ nhìn khi đang lái",
+    "offlineHint": "Tải bản đồ để dùng khi mất mạng",
+    "savedHint": "Địa điểm, chuyến đi và báo cáo của bạn",
+    "tiltOff": "Đang tắt — chạm để xem toà nhà 3D",
+    "tiltOn": "Đang nghiêng {{degrees}}°",
+    "help": "Hướng dẫn sử dụng",
+    "helpHint": "Xem lại cách dùng ứng dụng"
+  },
+  "onboarding": {
+    "title": "Chào mừng đến VietMap 2.0",
+    "subtitle": "Bốn điều cần biết để bắt đầu.",
+    "searchTitle": "Tìm đường",
+    "searchBody": "Gõ tên địa điểm — không cần dấu cũng ra. Ví dụ: gõ \"Ben Thanh\" sẽ ra Chợ Bến Thành.",
+    "driveTitle": "Bắt đầu lái",
+    "driveBody": "Chọn Chỉ đường, chọn ô tô hay xe máy, rồi bấm Bắt đầu. Ứng dụng sẽ đọc chỉ dẫn bằng tiếng Việt.",
+    "alertTitle": "Cảnh báo camera",
+    "alertBody": "Ứng dụng tự cảnh báo camera, tốc độ tối đa và đường sắt. Bấm nút đỏ ＋ để báo camera mới cho mọi người.",
+    "offlineTitle": "Dùng khi mất mạng",
+    "offlineBody": "Vào Menu → Bản đồ ngoại tuyến để tải trước khu vực bạn hay đi.",
+    "coverageNote": "Dữ liệu camera lấy từ OpenStreetMap nên còn ít hơn thực tế nhiều. Bạn báo thêm camera thì mọi người cùng được lợi.",
+    "start": "Bắt đầu"
   },
   "social": {
     "report": "Báo sự cố",

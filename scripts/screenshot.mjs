@@ -106,7 +106,7 @@ async function bridge(route, request) {
 
 const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox'] })
 
-async function shoot(name, { width, height, theme, steps }) {
+async function shoot(name, { width, height, theme, steps, keepOnboarding = false }) {
   const ctx = await browser.newContext({
     viewport: { width, height },
     locale: 'vi-VN',
@@ -121,16 +121,34 @@ async function shoot(name, { width, height, theme, steps }) {
   page.on('pageerror', (e) => problems.push(`pageerror: ${e.message}`))
 
   await page.goto(BASE, { waitUntil: 'load' })
+
+  // The first-run guide covers the map, so dismiss it unless this shot is
+  // specifically of the guide.
+  if (!keepOnboarding) {
+    const close = page.locator('[data-testid=onboarding-close]')
+    if (await close.count()) {
+      await close.click()
+      await page.waitForTimeout(400)
+    }
+  }
+
   // Let tiles settle; MapLibre paints progressively.
   await page.waitForTimeout(6000)
 
   // The theme control cycles auto -> day -> night -> auto. Leaving it on auto
   // would make these shots depend on the time of day in Vietnam, so pin it.
-  const clicks = theme === 'night' ? 2 : 1
-  for (let i = 0; i < clicks; i++) {
-    await page.locator('[data-testid=theme-button]').click()
+  // It now lives in the menu rather than on the map.
+  if (!keepOnboarding) {
+    const clicks = theme === 'night' ? 2 : 1
+    await page.locator('[data-testid=menu-button]').click()
+    await page.waitForTimeout(400)
+    for (let i = 0; i < clicks; i++) {
+      await page.locator('[data-testid=menu-theme]').click()
+      await page.waitForTimeout(250)
+    }
+    await page.locator('[data-testid=menu-sheet] button[aria-label]').first().click()
+    await page.waitForTimeout(4000)
   }
-  await page.waitForTimeout(4000)
 
   if (steps) await steps(page)
 
@@ -277,7 +295,10 @@ await shoot('10-offline-manager', {
   height: 800,
   theme: 'day',
   steps: async (page) => {
-    await page.locator('[data-testid=offline-button]').click()
+    // Offline maps now live behind the menu rather than a bare icon.
+    await page.locator('[data-testid=menu-button]').click()
+    await page.waitForTimeout(500)
+    await page.locator('[data-testid=menu-offline]').click()
     await page.waitForTimeout(2000)
     const sheet = page.locator('[data-testid=offline-sheet]')
     console.log(
@@ -295,10 +316,14 @@ async function zoomToBuildings(page, pitchClicks) {
     const map = el && el._vmMap
     if (map) map.jumpTo({ center: [106.7009, 10.7769], zoom: 17 })
   })
+  // Tilt moved into the menu too; open once and click the row repeatedly.
+  await page.locator('[data-testid=menu-button]').click()
+  await page.waitForTimeout(500)
   for (let i = 0; i < pitchClicks; i++) {
-    await page.locator('[data-testid=tilt-button]').click()
-    await page.waitForTimeout(1200)
+    await page.locator('[data-testid=menu-tilt]').click()
+    await page.waitForTimeout(400)
   }
+  await page.locator('[data-testid=menu-sheet] button[aria-label]').first().click()
   await page.waitForTimeout(7000)
 }
 
@@ -317,6 +342,30 @@ await shoot('12-3d-buildings-night', {
 })
 
 await shoot('13-phone-390x844', { width: 390, height: 844, theme: 'day' })
+
+// First-run guide and the menu that replaced the icon column.
+await shoot('14-onboarding', {
+  width: 390,
+  height: 844,
+  theme: 'day',
+  keepOnboarding: true,
+  steps: async (page) => {
+    const guide = page.locator('[data-testid=onboarding]')
+    console.log('   onboarding shown:', await guide.count())
+  },
+})
+
+await shoot('15-menu', {
+  width: 390,
+  height: 844,
+  theme: 'day',
+  steps: async (page) => {
+    await page.locator('[data-testid=menu-button]').click()
+    await page.waitForTimeout(1200)
+    const menu = page.locator('[data-testid=menu-sheet]')
+    console.log('   menu:', (await menu.textContent())?.replace(/\s+/g, ' ').slice(0, 220))
+  },
+})
 
 await browser.close()
 console.log('\nDone.')
