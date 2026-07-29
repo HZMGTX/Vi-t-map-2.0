@@ -1,8 +1,11 @@
 name: CI
 
 on:
+  # Only the default branch on push. Running on every branch as well as on
+  # pull_request produced two identical runs — and two status entries — for
+  # every commit on a PR branch.
   push:
-    branches: ['**']
+    branches: [main]
   pull_request:
 
 concurrency:
