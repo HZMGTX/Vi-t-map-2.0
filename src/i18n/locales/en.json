@@ -26,14 +26,37 @@
     "permissionDenied": "Location permission denied. Re-enable it in your browser settings.",
     "positionUnavailable": "Position unavailable. Check your GPS.",
     "timeout": "Locating timed out. Try again.",
-    "tilt": "Tilt map (3D)"
+    "tilt": "Tilt map (3D)",
+    "tileError": "Couldn't load the chosen map, showing the open map instead. Check your API key."
   },
   "building": {
     "title": "Building",
     "height": "{{height}} m tall",
     "floors": "about {{floors}} floors",
+    "area": "{{area}} m² footprint",
+    "locating": "Looking up the address...",
     "unknownHeight": "No height data",
-    "hint": "Tap a building for details"
+    "hint": "Tap a building for details",
+    "kind": {
+      "house": "House",
+      "residential": "Residential",
+      "apartments": "Apartments",
+      "detached": "Detached house",
+      "commercial": "Commercial building",
+      "retail": "Shop",
+      "office": "Office",
+      "industrial": "Industrial",
+      "school": "School",
+      "university": "University",
+      "hospital": "Hospital",
+      "hotel": "Hotel",
+      "church": "Church",
+      "temple": "Temple",
+      "government": "Government building",
+      "garage": "Garage",
+      "warehouse": "Warehouse",
+      "roof": "Roof"
+    }
   },
   "basemap": {
     "label": "Map style",
@@ -81,7 +104,8 @@
     "tiltOff": "Off — tap to see 3D buildings",
     "tiltOn": "Tilted {{degrees}}°",
     "help": "How to use this app",
-    "helpHint": "Show the getting-started guide again"
+    "helpHint": "Show the getting-started guide again",
+    "sourcesHint": "Map: {{map}} · Search: {{search}}"
   },
   "onboarding": {
     "title": "Welcome to VietMap 2.0",
@@ -198,5 +222,73 @@
     "routingCaveat": "Maps and alerts work offline. Route calculation still needs a connection — an already-calculated route keeps guiding, and re-routing resumes once you are back online.",
     "policyNote": "Tiles come from OpenStreetMap. Please download modestly and respect their usage policy.",
     "degradedReroute": "No connection — still guiding on the downloaded route. Re-routing will resume when you're back online."
+  },
+  "sources": {
+    "title": "Data sources",
+    "intro": "Choose where the map, search and directions come from. Each one is picked separately.",
+    "map": "Map",
+    "variant": "Map style",
+    "search": "Place search",
+    "routing": "Directions",
+    "streetView": "Street-level photos",
+    "keys": "API keys",
+    "off": "Off",
+    "reset": "Back to recommended setup",
+    "needsKey": "Needs an API key — enter one below",
+    "variantNeedsGoogle": "Satellite imagery needs the Google map",
+    "name": {
+      "google": "Google",
+      "vietmap": "VietMap",
+      "open": "Open map (no key needed)"
+    },
+    "mapHint": {
+      "google": "Sharp satellite imagery, detailed down to a single house",
+      "vietmap": "Vietnamese map with correct street and place names",
+      "open": "OpenStreetMap — free, with 3D buildings"
+    },
+    "searchHint": {
+      "google": "The largest place database; works without diacritics",
+      "vietmap": "The most detailed Vietnamese addresses — house number, alley, ward",
+      "open": "Free, fine for well-known places"
+    },
+    "routingHint": {
+      "google": "Live traffic in the ETA, with a real motorbike mode",
+      "vietmap": "Every vehicle: motorbike, car, truck, container — with toll prices",
+      "open": "Free, includes motorbike and truck"
+    },
+    "variantName": {
+      "roadmap": "Road map",
+      "satellite": "Satellite",
+      "hybrid": "Satellite + street names",
+      "terrain": "Terrain"
+    },
+    "variantHint": {
+      "roadmap": "Easiest to read while driving",
+      "satellite": "Real photography — see roofs, yards and alleys",
+      "hybrid": "Real photography with street names on top",
+      "terrain": "Shows hills and elevation"
+    },
+    "streetViewOn": "See a real photo of the house you tap",
+    "streetViewOff": "Don't load street-level photos",
+    "keysNote": "A key used in a browser is always public — anyone opening the site can read it. Restrict it by domain in your provider's console and enable only the APIs you need.",
+    "googleKey": "Google Maps key",
+    "googleKeyHelp": "Enable: Map Tiles API, Street View Static API, Places API (New), Routes API, Geocoding API.",
+    "vietmapKey": "VietMap key",
+    "vietmapKeyHelp": "Register at maps.vietmap.vn/console/register",
+    "keyPlaceholder": "Paste your key here",
+    "keyFromEnv": "Using a key set at build time",
+    "saveKey": "Save key",
+    "clearKey": "Clear",
+    "keySaved": "Saved — the map will reload now",
+    "showKey": "Show key",
+    "hideKey": "Hide key"
+  },
+  "streetView": {
+    "title": "Street view",
+    "none": "No street-level photo here yet",
+    "explore": "Tap to look around",
+    "alt": "Street-level photo of this place",
+    "altNamed": "Street-level photo of {{name}}",
+    "captured": "Taken {{date}}"
   }
 }

@@ -14,6 +14,7 @@ import type {
   TileProvider,
 } from '../types'
 import { decodePolyline, haversineMeters, toPositions } from '@/lib/geo'
+import { requireKey as requireSharedKey } from '../keys'
 
 /**
  * Vietmap (maps.vietmap.vn) implementation.
@@ -62,14 +63,12 @@ const VEHICLE: Record<RouteProfile, string> = {
   bicycle: 'bike',
 }
 
+/**
+ * Read through the shared key store rather than the build environment directly,
+ * so a key pasted into Settings takes effect without a rebuild.
+ */
 function requireKey(): string {
-  const key = import.meta.env.VITE_VIETMAP_API_KEY
-  if (!key) {
-    throw new Error(
-      'VITE_MAP_PROVIDER=vietmap requires VITE_VIETMAP_API_KEY. See .env.example.',
-    )
-  }
-  return key
+  return requireSharedKey('vietmap')
 }
 
 // ---------------------------------------------------------------------------
@@ -217,7 +216,10 @@ function convertPath(path: GhPath, id: string): Route | null {
   const coords = toPositions(points)
 
   const maneuvers: Maneuver[] = (path.instructions ?? []).map((ins) => {
-    const mapped = SIGN_TABLE[ins.sign ?? 0] ?? { type: 'continue' as const, modifier: null }
+    const mapped = SIGN_TABLE[ins.sign ?? 0] ?? {
+      type: 'continue' as const,
+      modifier: null,
+    }
     const shapeIndex = ins.interval?.[0] ?? 0
     const at = coords[shapeIndex]
     return {
@@ -288,6 +290,9 @@ export function createVietmapBundle(): ProviderBundle {
     // Vietmap does publish a traffic layer on some plans; wire it when the
     // account tier is known rather than guessing at the endpoint shape.
     traffic: null,
+    // Vietmap has no street-level photography; the composition in
+    // src/providers/index.ts pairs their data with Google's imagery.
+    streetView: null,
   }
 }
 

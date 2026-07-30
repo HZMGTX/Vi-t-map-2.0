@@ -26,14 +26,37 @@
     "permissionDenied": "Bạn đã từ chối quyền truy cập vị trí. Hãy bật lại trong cài đặt trình duyệt.",
     "positionUnavailable": "Không xác định được vị trí. Kiểm tra GPS.",
     "timeout": "Định vị quá lâu. Thử lại.",
-    "tilt": "Nghiêng bản đồ (3D)"
+    "tilt": "Nghiêng bản đồ (3D)",
+    "tileError": "Không tải được bản đồ đã chọn, đang dùng bản đồ mở. Kiểm tra lại khoá API."
   },
   "building": {
     "title": "Toà nhà",
     "height": "Cao {{height}} m",
     "floors": "khoảng {{floors}} tầng",
+    "area": "diện tích {{area}} m²",
+    "locating": "Đang tìm địa chỉ...",
     "unknownHeight": "Chưa có dữ liệu chiều cao",
-    "hint": "Chạm vào toà nhà để xem chi tiết"
+    "hint": "Chạm vào toà nhà để xem chi tiết",
+    "kind": {
+      "house": "Nhà ở",
+      "residential": "Nhà ở",
+      "apartments": "Chung cư",
+      "detached": "Nhà riêng",
+      "commercial": "Toà nhà thương mại",
+      "retail": "Cửa hàng",
+      "office": "Văn phòng",
+      "industrial": "Nhà xưởng",
+      "school": "Trường học",
+      "university": "Trường đại học",
+      "hospital": "Bệnh viện",
+      "hotel": "Khách sạn",
+      "church": "Nhà thờ",
+      "temple": "Chùa",
+      "government": "Cơ quan nhà nước",
+      "garage": "Nhà để xe",
+      "warehouse": "Nhà kho",
+      "roof": "Mái che"
+    }
   },
   "basemap": {
     "label": "Kiểu bản đồ",
@@ -81,7 +104,8 @@
     "tiltOff": "Đang tắt — chạm để xem toà nhà 3D",
     "tiltOn": "Đang nghiêng {{degrees}}°",
     "help": "Hướng dẫn sử dụng",
-    "helpHint": "Xem lại cách dùng ứng dụng"
+    "helpHint": "Xem lại cách dùng ứng dụng",
+    "sourcesHint": "Bản đồ: {{map}} · Tìm kiếm: {{search}}"
   },
   "onboarding": {
     "title": "Chào mừng đến VietMap 2.0",
@@ -198,5 +222,73 @@
     "routingCaveat": "Bản đồ và cảnh báo hoạt động ngoại tuyến. Việc tìm đường vẫn cần mạng — tuyến đã tính sẵn vẫn dẫn được, và sẽ tự tìm lại đường khi có mạng trở lại.",
     "policyNote": "Dữ liệu ô bản đồ từ OpenStreetMap. Vui lòng tải vừa phải và tôn trọng chính sách sử dụng của họ.",
     "degradedReroute": "Không có mạng — vẫn dẫn theo tuyến đã tải. Sẽ tìm lại đường khi có mạng."
+  },
+  "sources": {
+    "title": "Nguồn dữ liệu",
+    "intro": "Chọn nơi lấy bản đồ, tìm kiếm và chỉ đường. Mỗi thứ chọn riêng được.",
+    "map": "Bản đồ",
+    "variant": "Kiểu bản đồ",
+    "search": "Tìm kiếm địa điểm",
+    "routing": "Chỉ đường",
+    "streetView": "Ảnh đường phố",
+    "keys": "Khoá API",
+    "off": "Tắt",
+    "reset": "Về cài đặt khuyên dùng",
+    "needsKey": "Cần khoá API — nhập ở mục bên dưới",
+    "variantNeedsGoogle": "Ảnh vệ tinh cần bản đồ Google",
+    "name": {
+      "google": "Google",
+      "vietmap": "VietMap",
+      "open": "Bản đồ mở (không cần khoá)"
+    },
+    "mapHint": {
+      "google": "Ảnh vệ tinh sắc nét, chi tiết tới từng căn nhà",
+      "vietmap": "Bản đồ Việt Nam, tên đường và địa danh chuẩn",
+      "open": "OpenStreetMap — miễn phí, có toà nhà 3D"
+    },
+    "searchHint": {
+      "google": "Kho địa điểm lớn nhất, gõ không dấu vẫn ra",
+      "vietmap": "Địa chỉ Việt Nam chi tiết nhất — số nhà, hẻm, phường",
+      "open": "Miễn phí, đủ dùng cho địa danh lớn"
+    },
+    "routingHint": {
+      "google": "Có kẹt xe theo thời gian thực, có chế độ xe máy",
+      "vietmap": "Đủ loại xe: máy, ô tô, tải, container — có phí cầu đường",
+      "open": "Miễn phí, có xe máy và xe tải"
+    },
+    "variantName": {
+      "roadmap": "Bản đồ đường",
+      "satellite": "Ảnh vệ tinh",
+      "hybrid": "Vệ tinh + tên đường",
+      "terrain": "Địa hình"
+    },
+    "variantHint": {
+      "roadmap": "Dễ nhìn nhất khi đang lái xe",
+      "satellite": "Ảnh chụp thật — nhìn rõ mái nhà, sân, ngõ",
+      "hybrid": "Ảnh thật nhưng vẫn thấy tên đường",
+      "terrain": "Thấy đồi núi, độ cao"
+    },
+    "streetViewOn": "Xem ảnh chụp thật của ngôi nhà bạn chạm vào",
+    "streetViewOff": "Không tải ảnh đường phố",
+    "keysNote": "Khoá dùng trong trình duyệt luôn công khai — ai mở web cũng thấy được. Hãy vào trang quản trị của nhà cung cấp để giới hạn khoá theo tên miền và chỉ bật đúng API cần dùng.",
+    "googleKey": "Khoá Google Maps",
+    "googleKeyHelp": "Cần bật: Map Tiles API, Street View Static API, Places API (New), Routes API, Geocoding API.",
+    "vietmapKey": "Khoá VietMap",
+    "vietmapKeyHelp": "Đăng ký tại maps.vietmap.vn/console/register",
+    "keyPlaceholder": "Dán khoá vào đây",
+    "keyFromEnv": "Đang dùng khoá cài sẵn khi build",
+    "saveKey": "Lưu khoá",
+    "clearKey": "Xoá",
+    "keySaved": "Đã lưu — bản đồ sẽ tải lại ngay",
+    "showKey": "Hiện khoá",
+    "hideKey": "Ẩn khoá"
+  },
+  "streetView": {
+    "title": "Ảnh đường phố",
+    "none": "Chưa có ảnh đường phố ở đây",
+    "explore": "Chạm để xoay quanh",
+    "alt": "Ảnh đường phố của địa điểm này",
+    "altNamed": "Ảnh đường phố của {{name}}",
+    "captured": "Chụp {{date}}"
   }
 }

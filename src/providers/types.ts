@@ -43,16 +43,72 @@ export interface Fix {
 
 export type MapTheme = 'day' | 'night'
 
+/**
+ * What the basemap depicts, independent of day/night styling.
+ *
+ * `satellite` and `hybrid` are the reason this exists: looking at an actual
+ * photograph of a roof is the fastest way to identify a specific house, and no
+ * amount of vector styling substitutes for it.
+ */
+export type MapVariant = 'roadmap' | 'satellite' | 'hybrid' | 'terrain'
+
 export interface TileProvider {
   readonly id: string
   /**
    * Returns either a style URL or a full MapLibre StyleSpecification. Typed as
    * `unknown` here so this module stays free of a maplibre-gl import; the map
    * component narrows it.
+   *
+   * `variant` may be ignored by providers that only offer a road map; callers
+   * must consult `variants` before offering the choice.
    */
-  getStyle(theme: MapTheme): string | unknown
+  getStyle(theme: MapTheme, variant?: MapVariant): string | unknown
+  /** Variants this provider can render. Absent means roadmap only. */
+  readonly variants?: readonly MapVariant[]
+  /**
+   * Optional async preparation that must complete before `getStyle` returns a
+   * usable style — Google's tile endpoints require a session token obtained by
+   * a round trip. Callers await this for the exact theme/variant they are about
+   * to request.
+   */
+  warmUp?(theme: MapTheme, variant?: MapVariant): Promise<void>
   /** Attribution that must be displayed. Non-negotiable for OSM/ODbL data. */
   readonly attribution: string
+}
+
+// ---------------------------------------------------------------------------
+// Street-level imagery
+// ---------------------------------------------------------------------------
+
+/** A panorama location — where the camera stood, not where the subject is. */
+export interface StreetViewPano {
+  id: string
+  position: LngLat
+  /** Capture date as "YYYY-MM" where the provider reports it. */
+  date: string | null
+  copyright: string | null
+}
+
+/**
+ * Street-level photography.
+ *
+ * Separate from `TileProvider` because coverage and licensing differ: a map can
+ * come from one source while the photograph of a given house comes from
+ * another, and most providers have no street-level imagery at all.
+ */
+export interface StreetViewProvider {
+  readonly id: string
+  readonly attribution: string
+  /** Nearest imagery to `position`, or null when there is none in range. */
+  lookup(
+    position: LngLat,
+    radiusMeters?: number,
+    signal?: AbortSignal,
+  ): Promise<StreetViewPano | null>
+  /** A still image shot from `pano`, aimed at `target`. */
+  imageUrl(pano: StreetViewPano, target: LngLat, size: { width: number; height: number }): string
+  /** An interactive, draggable panorama aimed at `target`. */
+  embedUrl(pano: StreetViewPano, target: LngLat): string
 }
 
 // ---------------------------------------------------------------------------
@@ -221,6 +277,13 @@ export interface TrafficProvider {
 // Bundle
 // ---------------------------------------------------------------------------
 
+/**
+ * The active set of implementations.
+ *
+ * Each slot is chosen independently, so a Google basemap can sit under Vietmap
+ * search and routing. Mixing is the normal case, not an edge case: no single
+ * provider is best at everything in Vietnam.
+ */
 export interface ProviderBundle {
   readonly name: string
   readonly tiles: TileProvider
@@ -228,4 +291,6 @@ export interface ProviderBundle {
   readonly routing: RoutingProvider
   /** Null when the active provider has no traffic feed. */
   readonly traffic: TrafficProvider | null
+  /** Null when no street-level imagery source is configured. */
+  readonly streetView: StreetViewProvider | null
 }
