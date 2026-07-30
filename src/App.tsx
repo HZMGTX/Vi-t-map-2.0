@@ -20,6 +20,7 @@ import { CarMode } from '@/car/CarMode'
 import { OfflineSheet } from '@/ui/OfflineSheet'
 import { useOnlineStatus } from '@/offline/useOffline'
 import type { BuildingInfo } from '@/ui/BuildingsLayer'
+import { BuildingCard } from '@/ui/BuildingCard'
 import { useSocial } from '@/social/useSocial'
 import { SavedSheet } from '@/ui/SavedSheet'
 import { MenuSheet } from '@/ui/MenuSheet'
@@ -206,21 +207,17 @@ export default function App() {
         onBuildingTap={setBuilding}
       />
 
-      {building && !carMode && (
-        <div className="pointer-events-none absolute inset-x-0 top-24 flex justify-center px-3">
-          <div
-            data-testid="building-card"
-            className="pointer-events-auto rounded-xl bg-surface px-4 py-3 shadow-lg ring-1 ring-black/10"
-          >
-            <div className="font-medium text-ink">{building.name ?? t('building.title')}</div>
-            <div className="text-sm text-ink-muted">
-              {building.heightMeters !== null
-                ? `${t('building.height', { height: Math.round(building.heightMeters) })}${
-                    building.floors ? ` · ${t('building.floors', { floors: building.floors })}` : ''
-                  }`
-                : t('building.unknownHeight')}
-            </div>
-          </div>
+      {building && !carMode && phase === 'idle' && (
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex justify-center p-3">
+          <BuildingCard
+            building={building}
+            onClose={() => setBuilding(null)}
+            onDirections={(place) => {
+              setBuilding(null)
+              useAppStore.getState().selectPlace(place)
+              void planRoute(place)
+            }}
+          />
         </div>
       )}
 

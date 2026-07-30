@@ -32,8 +32,30 @@
     "title": "Building",
     "height": "{{height}} m tall",
     "floors": "about {{floors}} floors",
+    "area": "{{area}} m² footprint",
+    "locating": "Looking up the address...",
     "unknownHeight": "No height data",
-    "hint": "Tap a building for details"
+    "hint": "Tap a building for details",
+    "kind": {
+      "house": "House",
+      "residential": "Residential",
+      "apartments": "Apartments",
+      "detached": "Detached house",
+      "commercial": "Commercial building",
+      "retail": "Shop",
+      "office": "Office",
+      "industrial": "Industrial",
+      "school": "School",
+      "university": "University",
+      "hospital": "Hospital",
+      "hotel": "Hotel",
+      "church": "Church",
+      "temple": "Temple",
+      "government": "Government building",
+      "garage": "Garage",
+      "warehouse": "Warehouse",
+      "roof": "Roof"
+    }
   },
   "basemap": {
     "label": "Map style",

@@ -355,6 +355,39 @@ await shoot('14-onboarding', {
   },
 })
 
+// Tap a building and inspect it.
+await shoot('16-building-view', {
+  width: 1280,
+  height: 800,
+  theme: 'day',
+  steps: async (page) => {
+    await page.evaluate(() => {
+      const el = document.querySelector('[data-testid=map-canvas]')
+      const map = el && el._vmMap
+      if (map) map.jumpTo({ center: [106.7009, 10.7769], zoom: 17.5, pitch: 55 })
+    })
+    await page.waitForTimeout(7000)
+    // Click around the centre until a building is hit.
+    const box = await page.locator('[data-testid=map-canvas]').boundingBox()
+    for (const [dx, dy] of [
+      [0, 0],
+      [-80, 40],
+      [90, -60],
+      [40, 120],
+    ]) {
+      await page.mouse.click(box.x + box.width / 2 + dx, box.y + box.height / 2 + dy)
+      await page.waitForTimeout(2500)
+      if (await page.locator('[data-testid=building-card]').count()) break
+    }
+    const card = page.locator('[data-testid=building-card]')
+    console.log(
+      '   building card:',
+      (await card.count()) ? (await card.textContent())?.replace(/\s+/g, ' ').slice(0, 160) : '(no building hit)',
+    )
+    await page.waitForTimeout(3000)
+  },
+})
+
 await shoot('15-menu', {
   width: 390,
   height: 844,

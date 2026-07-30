@@ -32,8 +32,30 @@
     "title": "Toà nhà",
     "height": "Cao {{height}} m",
     "floors": "khoảng {{floors}} tầng",
+    "area": "diện tích {{area}} m²",
+    "locating": "Đang tìm địa chỉ...",
     "unknownHeight": "Chưa có dữ liệu chiều cao",
-    "hint": "Chạm vào toà nhà để xem chi tiết"
+    "hint": "Chạm vào toà nhà để xem chi tiết",
+    "kind": {
+      "house": "Nhà ở",
+      "residential": "Nhà ở",
+      "apartments": "Chung cư",
+      "detached": "Nhà riêng",
+      "commercial": "Toà nhà thương mại",
+      "retail": "Cửa hàng",
+      "office": "Văn phòng",
+      "industrial": "Nhà xưởng",
+      "school": "Trường học",
+      "university": "Trường đại học",
+      "hospital": "Bệnh viện",
+      "hotel": "Khách sạn",
+      "church": "Nhà thờ",
+      "temple": "Chùa",
+      "government": "Cơ quan nhà nước",
+      "garage": "Nhà để xe",
+      "warehouse": "Nhà kho",
+      "roof": "Mái che"
+    }
   },
   "basemap": {
     "label": "Kiểu bản đồ",

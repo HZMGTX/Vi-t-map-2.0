@@ -5,7 +5,7 @@ import { DEFAULT_CENTER, DEFAULT_ZOOM, useAppStore } from '@/store'
 import { selectedRoute, useNavStore } from '@/store/nav'
 import { clearRoutes, ensureRouteLayers, fitRoute, setRoutes } from './RouteLayer'
 import { ensureAlertLayers, setAlerts } from './AlertLayer'
-import { addBuildings, buildingAt, type BuildingInfo } from './BuildingsLayer'
+import { addBuildings, buildingAt, highlightBuilding, type BuildingInfo } from './BuildingsLayer'
 import type { Alert } from '@/alerts/types'
 
 /**
@@ -77,11 +77,27 @@ export function MapCanvas({
       ensureAlertLayers(map)
     })
 
-    // Tapping a building reports what it is — height and estimated storeys,
-    // which the vector data carries and a raster map simply cannot answer.
+    // Tapping a building reports what it is — height, storeys, footprint size —
+    // which the vector data carries and a raster map simply cannot answer. The
+    // building is highlighted and the camera leans in so you can actually look
+    // at the thing you just tapped.
     map.on('click', (e) => {
       if (!onBuildingTap) return
-      onBuildingTap(buildingAt(map, e.point))
+      const info = buildingAt(map, e.point, e.lngLat)
+      highlightBuilding(map, info)
+      onBuildingTap(info)
+
+      if (info?.centre && useNavStore.getState().phase !== 'navigating') {
+        map.easeTo({
+          center: [info.centre.lng, info.centre.lat],
+          zoom: Math.max(map.getZoom(), 17.5),
+          // Tilt in if the map was flat, so the building has visible height.
+          pitch: Math.max(map.getPitch(), 55),
+          duration: 700,
+          // Leave room for the detail card at the bottom.
+          padding: { top: 0, bottom: 220, left: 0, right: 0 },
+        })
+      }
     })
 
     // Drive the camera from the position stream without re-rendering React.
