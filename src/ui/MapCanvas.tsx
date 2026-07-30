@@ -212,13 +212,25 @@ export function MapCanvas({
       map.setStyle(resolved.style as StyleSpecification, { diff: true })
 
       // A style swap discards custom layers, so everything we added has to be
-      // reinstated once the new style has settled. The ref is read at fire time
-      // so a rapid second switch doesn't reinstate against a stale theme.
-      map.once('idle', () => {
+      // reinstated. The ref is read at fire time so a rapid second switch
+      // doesn't reinstate against a stale theme.
+      const reinstate = () => {
+        // Bail if this map was torn down, or replaced by a later effect run.
+        if (mapRef.current !== map) return
         addBuildings(map, desiredThemeRef.current)
         ensureRouteLayers(map)
         ensureAlertLayers(map)
-      })
+      }
+
+      // Both paths, not one. `setStyle` applies its diff synchronously, so when
+      // the sources are already loaded the style is usable immediately and the
+      // next 'idle' may never come. Worse, an 'idle' queued before the swap can
+      // consume a lone once() before the new style has applied, which silently
+      // loses the 3D buildings, the route line and the alert pins — exactly what
+      // happened when a rejected API key swapped the basemap back to the open
+      // one. Re-adding is idempotent, so running it twice costs nothing.
+      if (map.isStyleLoaded()) reinstate()
+      map.once('idle', reinstate)
     })()
 
     return () => {
