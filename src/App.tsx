@@ -22,6 +22,8 @@ import { useOnlineStatus } from '@/offline/useOffline'
 import type { BuildingInfo } from '@/ui/BuildingsLayer'
 import { useSocial } from '@/social/useSocial'
 import { SavedSheet } from '@/ui/SavedSheet'
+import { MenuSheet } from '@/ui/MenuSheet'
+import { Onboarding, hasSeenOnboarding, markOnboardingSeen } from '@/ui/Onboarding'
 import { selectedRoute } from '@/store/nav'
 import type { IncidentKind } from '@/social/types'
 import { haversineMeters } from '@/lib/geo'
@@ -48,6 +50,8 @@ export default function App() {
   const [offlineOpen, setOfflineOpen] = useState(false)
   const [building, setBuilding] = useState<BuildingInfo | null>(null)
   const [savedOpen, setSavedOpen] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const [helpOpen, setHelpOpen] = useState(() => !hasSeenOnboarding())
   const social = useSocial()
   const tripStart = useRef<{ at: number; path: { lng: number; lat: number }[] } | null>(null)
   const { online } = useOnlineStatus()
@@ -237,6 +241,9 @@ export default function App() {
       {/* Top: search when browsing, guidance when driving. */}
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-3">
         {navigating ? <GuidanceBanner /> : <SearchPanel />}
+        {/* Only what's needed at a glance stays on the map: find me, drive, and
+            one menu. Everything else moved behind a labelled list, because a
+            column of unlabelled icons is not something you learn at speed. */}
         <div className="flex flex-col items-end gap-2">
           <MapControls />
           <button
@@ -251,23 +258,13 @@ export default function App() {
           </button>
           <button
             type="button"
-            onClick={() => setOfflineOpen(true)}
-            aria-label={t('offline.open')}
-            title={t('offline.open')}
-            data-testid="offline-button"
+            onClick={() => setMenuOpen(true)}
+            aria-label={t('menu.open')}
+            title={t('menu.open')}
+            data-testid="menu-button"
             className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-xl bg-surface text-xl text-ink shadow-lg ring-1 ring-black/5"
           >
-            ⬇
-          </button>
-          <button
-            type="button"
-            onClick={() => setSavedOpen(true)}
-            aria-label={t('social.open')}
-            title={t('social.open')}
-            data-testid="saved-button"
-            className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-xl bg-surface text-xl text-ink shadow-lg ring-1 ring-black/5"
-          >
-            ⭐
+            ☰
           </button>
           {alerts.result && <AlertStrip alerts={alerts.result.active} />}
         </div>
@@ -334,6 +331,28 @@ export default function App() {
 
       {/* Bottom sheets. */}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-2 p-3">
+        {menuOpen && (
+          <MenuSheet
+            onClose={() => setMenuOpen(false)}
+            onCarMode={() => {
+              setMenuOpen(false)
+              setCarMode(true)
+            }}
+            onOffline={() => {
+              setMenuOpen(false)
+              setOfflineOpen(true)
+            }}
+            onSaved={() => {
+              setMenuOpen(false)
+              setSavedOpen(true)
+            }}
+            onHelp={() => {
+              setMenuOpen(false)
+              setHelpOpen(true)
+            }}
+          />
+        )}
+
         {offlineOpen && <OfflineSheet onClose={() => setOfflineOpen(false)} />}
 
         {savedOpen && (
@@ -351,7 +370,8 @@ export default function App() {
           <TripBar onStop={onCancel} />
         ) : (
           !offlineOpen &&
-          !savedOpen && (
+          !savedOpen &&
+          !menuOpen && (
             <>
               <PlaceCard onDirections={onDirections} onSave={social.savePlace} />
               <RoutePreview
@@ -374,6 +394,16 @@ export default function App() {
         )}
       </div>
         </>
+      )}
+
+      {/* Shown once on first run, then only from the menu. */}
+      {helpOpen && (
+        <Onboarding
+          onClose={() => {
+            markOnboardingSeen()
+            setHelpOpen(false)
+          }}
+        />
       )}
     </div>
   )

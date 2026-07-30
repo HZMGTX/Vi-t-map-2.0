@@ -43,7 +43,12 @@
   "theme": {
     "day": "Day",
     "night": "Night",
-    "toggle": "Toggle theme"
+    "toggle": "Appearance",
+    "mode": {
+      "auto": "Automatic, by sunrise and sunset",
+      "day": "Always use the day theme",
+      "night": "Always use the night theme"
+    }
   },
   "lang": {
     "toggle": "Tiếng Việt",
@@ -64,6 +69,33 @@
     "noRoute": "No route could be found to this place.",
     "requestFailed": "Could not reach the routing service. Check your connection.",
     "offlineReroute": "Offline — still guiding on the downloaded route"
+  },
+  "menu": {
+    "open": "Menu",
+    "title": "Menu",
+    "display": "Display",
+    "about": "Help",
+    "carModeHint": "Big, glanceable screen for driving",
+    "offlineHint": "Download maps for when you lose signal",
+    "savedHint": "Your places, trips and reports",
+    "tiltOff": "Off — tap to see 3D buildings",
+    "tiltOn": "Tilted {{degrees}}°",
+    "help": "How to use this app",
+    "helpHint": "Show the getting-started guide again"
+  },
+  "onboarding": {
+    "title": "Welcome to VietMap 2.0",
+    "subtitle": "Four things worth knowing.",
+    "searchTitle": "Find a place",
+    "searchBody": "Type a name — accents optional. Typing \"Ben Thanh\" finds Chợ Bến Thành.",
+    "driveTitle": "Start driving",
+    "driveBody": "Tap Directions, pick car or motorbike, then Start. It reads the turns aloud in Vietnamese.",
+    "alertTitle": "Camera warnings",
+    "alertBody": "You'll be warned about cameras, speed limits and railway crossings. Tap the red ＋ to report a new one for everyone.",
+    "offlineTitle": "Use it without signal",
+    "offlineBody": "Menu → Offline maps downloads the areas you drive most.",
+    "coverageNote": "Camera data comes from OpenStreetMap, so coverage is well below reality. Every camera you report helps everyone else.",
+    "start": "Get started"
   },
   "social": {
     "report": "Report an incident",
