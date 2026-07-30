@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { BuildingInfo } from './BuildingsLayer'
 import type { Place } from '@/providers/types'
 import { getProviders } from '@/providers'
+import { StreetViewPanel } from './StreetViewPanel'
 
 /**
  * "View this house" — what you get when you tap a building.
@@ -92,6 +93,12 @@ export function BuildingCard({
         <p className="mt-2 text-sm text-ink">{facts.join(' · ')}</p>
       ) : (
         <p className="mt-2 text-sm text-ink-muted">{t('building.unknownHeight')}</p>
+      )}
+
+      {/* The photograph goes above the directions button: seeing the frontage is
+          how you confirm it is the right house before setting off to it. */}
+      {building.centre && (
+        <StreetViewPanel target={building.centre} label={building.name ?? undefined} />
       )}
 
       {building.centre && (

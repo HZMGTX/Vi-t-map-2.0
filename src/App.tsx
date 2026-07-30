@@ -24,6 +24,7 @@ import { BuildingCard } from '@/ui/BuildingCard'
 import { useSocial } from '@/social/useSocial'
 import { SavedSheet } from '@/ui/SavedSheet'
 import { MenuSheet } from '@/ui/MenuSheet'
+import { SourcesSheet } from '@/ui/SourcesSheet'
 import { Onboarding, hasSeenOnboarding, markOnboardingSeen } from '@/ui/Onboarding'
 import { selectedRoute } from '@/store/nav'
 import type { IncidentKind } from '@/social/types'
@@ -37,6 +38,7 @@ export default function App() {
   const { planRoute, startNavigation, stopNavigation, speak } = useNavigation()
 
   const locationError = useAppStore((s) => s.locationError)
+  const tileError = useAppStore((s) => s.tileError)
   const fix = useAppStore((s) => s.fix)
   const phase = useNavStore((s) => s.phase)
   const routeError = useNavStore((s) => s.routeError)
@@ -52,9 +54,13 @@ export default function App() {
   const [building, setBuilding] = useState<BuildingInfo | null>(null)
   const [savedOpen, setSavedOpen] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [sourcesOpen, setSourcesOpen] = useState(false)
   const [helpOpen, setHelpOpen] = useState(() => !hasSeenOnboarding())
   const social = useSocial()
-  const tripStart = useRef<{ at: number; path: { lng: number; lat: number }[] } | null>(null)
+  const tripStart = useRef<{
+    at: number
+    path: { lng: number; lat: number }[]
+  } | null>(null)
   const { online } = useOnlineStatus()
 
   // Entering car mode automatically once guidance starts is what S2 does on a
@@ -235,161 +241,180 @@ export default function App() {
           it would double up the trip bar and the controls. */}
       {!carMode && (
         <>
-      {/* Top: search when browsing, guidance when driving. */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-3">
-        {navigating ? <GuidanceBanner /> : <SearchPanel />}
-        {/* Only what's needed at a glance stays on the map: find me, drive, and
+          {/* Top: search when browsing, guidance when driving. */}
+          <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-3">
+            {navigating ? <GuidanceBanner /> : <SearchPanel />}
+            {/* Only what's needed at a glance stays on the map: find me, drive, and
             one menu. Everything else moved behind a labelled list, because a
             column of unlabelled icons is not something you learn at speed. */}
-        <div className="flex flex-col items-end gap-2">
-          <MapControls />
-          <button
-            type="button"
-            onClick={() => setCarMode(true)}
-            aria-label={t('car.enter')}
-            title={t('car.enter')}
-            data-testid="car-mode-button"
-            className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-xl bg-surface text-xl text-ink shadow-lg ring-1 ring-black/5"
-          >
-            🚗
-          </button>
-          <button
-            type="button"
-            onClick={() => setMenuOpen(true)}
-            aria-label={t('menu.open')}
-            title={t('menu.open')}
-            data-testid="menu-button"
-            className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-xl bg-surface text-xl text-ink shadow-lg ring-1 ring-black/5"
-          >
-            ☰
-          </button>
-          {alerts.result && <AlertStrip alerts={alerts.result.active} />}
-        </div>
-      </div>
+            <div className="flex flex-col items-end gap-2">
+              <MapControls />
+              <button
+                type="button"
+                onClick={() => setCarMode(true)}
+                aria-label={t('car.enter')}
+                title={t('car.enter')}
+                data-testid="car-mode-button"
+                className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-xl bg-surface text-xl text-ink shadow-lg ring-1 ring-black/5"
+              >
+                🚗
+              </button>
+              <button
+                type="button"
+                onClick={() => setMenuOpen(true)}
+                aria-label={t('menu.open')}
+                title={t('menu.open')}
+                data-testid="menu-button"
+                className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-xl bg-surface text-xl text-ink shadow-lg ring-1 ring-black/5"
+              >
+                ☰
+              </button>
+              {alerts.result && <AlertStrip alerts={alerts.result.active} />}
+            </div>
+          </div>
 
-      {/* Report an incident — the primary path to real coverage. */}
-      <div className="pointer-events-none absolute bottom-28 right-3">
-        <ReportButton
-          onReport={async (kind: IncidentKind, position, bearing) => {
-            const saved = await social.report(kind, position, bearing)
-            // A camera is infrastructure, so it also joins the live alert index
-            // straight away and starts warning on this drive.
-            if (saved && kind === 'camera') {
-              alerts.addAlert({
-                id: saved.id,
-                kind: 'speed_camera',
-                position: saved.position,
-                bearing: saved.bearing,
-                speedLimitKph: null,
-                name: null,
-                source: 'community',
-                confidence: social.confidenceOf(saved),
-                updatedAt: saved.reportedAt,
-              })
-            }
-            return saved
-          }}
-        />
-      </div>
+          {/* Report an incident — the primary path to real coverage. */}
+          <div className="pointer-events-none absolute bottom-28 right-3">
+            <ReportButton
+              onReport={async (kind: IncidentKind, position, bearing) => {
+                const saved = await social.report(kind, position, bearing)
+                // A camera is infrastructure, so it also joins the live alert index
+                // straight away and starts warning on this drive.
+                if (saved && kind === 'camera') {
+                  alerts.addAlert({
+                    id: saved.id,
+                    kind: 'speed_camera',
+                    position: saved.position,
+                    bearing: saved.bearing,
+                    speedLimitKph: null,
+                    name: null,
+                    source: 'community',
+                    confidence: social.confidenceOf(saved),
+                    updatedAt: saved.reportedAt,
+                  })
+                }
+                return saved
+              }}
+            />
+          </div>
 
-      {/* Speed and limit, bottom-left — where a driver's eye already goes. */}
-      {(navigating || (fix?.speed ?? 0) > 1) && (
-        <div className="pointer-events-none absolute bottom-24 left-3">
-          <SpeedPanel
-            speedKph={fix?.speed !== null && fix?.speed !== undefined ? fix.speed * 3.6 : null}
-            limitKph={alerts.result?.currentSpeedLimitKph ?? null}
-            overSpeed={alerts.result?.overSpeed ?? false}
-          />
-        </div>
-      )}
-
-      {(locationError || routeErrorText || !online) && (
-        <div className="pointer-events-none absolute inset-x-0 top-24 flex flex-col items-center gap-2 px-3">
-          {!online && (
-            <p
-              data-testid="offline-banner"
-              className="pointer-events-auto rounded-xl bg-ink px-4 py-2 text-sm text-canvas shadow-lg"
-            >
-              {/* While navigating, say what still works rather than just
-                  announcing the loss — the cached route keeps guiding. */}
-              {navigating ? t('offline.degradedReroute') : t('offline.banner')}
-            </p>
-          )}
-          {(locationError || routeErrorText) && (
-            <p
-              data-testid="error-banner"
-              className="pointer-events-auto rounded-xl bg-danger px-4 py-2 text-sm text-white shadow-lg"
-            >
-              {routeErrorText ?? locationError}
-            </p>
-          )}
-        </div>
-      )}
-
-      {/* Bottom sheets. */}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-2 p-3">
-        {menuOpen && (
-          <MenuSheet
-            onClose={() => setMenuOpen(false)}
-            onCarMode={() => {
-              setMenuOpen(false)
-              setCarMode(true)
-            }}
-            onOffline={() => {
-              setMenuOpen(false)
-              setOfflineOpen(true)
-            }}
-            onSaved={() => {
-              setMenuOpen(false)
-              setSavedOpen(true)
-            }}
-            onHelp={() => {
-              setMenuOpen(false)
-              setHelpOpen(true)
-            }}
-          />
-        )}
-
-        {offlineOpen && <OfflineSheet onClose={() => setOfflineOpen(false)} />}
-
-        {savedOpen && (
-          <SavedSheet
-            social={social}
-            onClose={() => setSavedOpen(false)}
-            onPick={(place) => {
-              setSavedOpen(false)
-              useAppStore.getState().selectPlace(place)
-            }}
-          />
-        )}
-
-        {navigating ? (
-          <TripBar onStop={onCancel} />
-        ) : (
-          !offlineOpen &&
-          !savedOpen &&
-          !menuOpen && (
-            <>
-              <PlaceCard onDirections={onDirections} onSave={social.savePlace} />
-              <RoutePreview
-                onStart={() => void startNavigation()}
-                onCancel={onCancel}
-                onProfileChange={onProfileChange}
+          {/* Speed and limit, bottom-left — where a driver's eye already goes. */}
+          {(navigating || (fix?.speed ?? 0) > 1) && (
+            <div className="pointer-events-none absolute bottom-24 left-3">
+              <SpeedPanel
+                speedKph={fix?.speed !== null && fix?.speed !== undefined ? fix.speed * 3.6 : null}
+                limitKph={alerts.result?.currentSpeedLimitKph ?? null}
+                overSpeed={alerts.result?.overSpeed ?? false}
               />
-            </>
-          )
-        )}
+            </div>
+          )}
 
-        {phase === 'idle' && (
-          <p
-            data-testid="status-line"
-            className="pointer-events-none rounded-full bg-surface/80 px-3 py-1 text-xs text-ink-muted backdrop-blur"
-          >
-            {t('provider.label')}: {t(`provider.${providerName}`)}
-            {alerts.ready && ` · ${t('alerts.coverage', { count: alerts.count })}`}
-          </p>
-        )}
-      </div>
+          {(locationError || routeErrorText || tileError || !online) && (
+            <div className="pointer-events-none absolute inset-x-0 top-24 flex flex-col items-center gap-2 px-3">
+              {/* A rejected or misconfigured key silently falls back to the open
+              basemap. Saying so is the difference between "the map looks
+              different today" and a fixable problem. */}
+              {tileError && (
+                <button
+                  type="button"
+                  data-testid="tile-error-banner"
+                  onClick={() => setSourcesOpen(true)}
+                  className="pointer-events-auto rounded-xl bg-ink px-4 py-2 text-left text-sm text-canvas shadow-lg"
+                >
+                  {t('map.tileError')}
+                </button>
+              )}
+              {!online && (
+                <p
+                  data-testid="offline-banner"
+                  className="pointer-events-auto rounded-xl bg-ink px-4 py-2 text-sm text-canvas shadow-lg"
+                >
+                  {/* While navigating, say what still works rather than just
+                  announcing the loss — the cached route keeps guiding. */}
+                  {navigating ? t('offline.degradedReroute') : t('offline.banner')}
+                </p>
+              )}
+              {(locationError || routeErrorText) && (
+                <p
+                  data-testid="error-banner"
+                  className="pointer-events-auto rounded-xl bg-danger px-4 py-2 text-sm text-white shadow-lg"
+                >
+                  {routeErrorText ?? locationError}
+                </p>
+              )}
+            </div>
+          )}
+
+          {/* Bottom sheets. */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 flex flex-col items-center gap-2 p-3">
+            {menuOpen && (
+              <MenuSheet
+                onClose={() => setMenuOpen(false)}
+                onCarMode={() => {
+                  setMenuOpen(false)
+                  setCarMode(true)
+                }}
+                onOffline={() => {
+                  setMenuOpen(false)
+                  setOfflineOpen(true)
+                }}
+                onSaved={() => {
+                  setMenuOpen(false)
+                  setSavedOpen(true)
+                }}
+                onSources={() => {
+                  setMenuOpen(false)
+                  setSourcesOpen(true)
+                }}
+                onHelp={() => {
+                  setMenuOpen(false)
+                  setHelpOpen(true)
+                }}
+              />
+            )}
+
+            {sourcesOpen && <SourcesSheet onClose={() => setSourcesOpen(false)} />}
+
+            {offlineOpen && <OfflineSheet onClose={() => setOfflineOpen(false)} />}
+
+            {savedOpen && (
+              <SavedSheet
+                social={social}
+                onClose={() => setSavedOpen(false)}
+                onPick={(place) => {
+                  setSavedOpen(false)
+                  useAppStore.getState().selectPlace(place)
+                }}
+              />
+            )}
+
+            {navigating ? (
+              <TripBar onStop={onCancel} />
+            ) : (
+              !offlineOpen &&
+              !savedOpen &&
+              !menuOpen && (
+                <>
+                  <PlaceCard onDirections={onDirections} onSave={social.savePlace} />
+                  <RoutePreview
+                    onStart={() => void startNavigation()}
+                    onCancel={onCancel}
+                    onProfileChange={onProfileChange}
+                  />
+                </>
+              )
+            )}
+
+            {phase === 'idle' && (
+              <p
+                data-testid="status-line"
+                className="pointer-events-none rounded-full bg-surface/80 px-3 py-1 text-xs text-ink-muted backdrop-blur"
+              >
+                {t('provider.label')}: {t(`provider.${providerName}`)}
+                {alerts.ready && ` · ${t('alerts.coverage', { count: alerts.count })}`}
+              </p>
+            )}
+          </div>
         </>
       )}
 

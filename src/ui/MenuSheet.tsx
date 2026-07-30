@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useAppStore } from '@/store'
+import { getEffectiveSources } from '@/providers'
 import { setLanguage, type Language } from '@/i18n'
 
 /**
@@ -16,13 +17,26 @@ export interface MenuSheetProps {
   onCarMode: () => void
   onOffline: () => void
   onSaved: () => void
+  onSources: () => void
   onHelp: () => void
 }
 
-export function MenuSheet({ onClose, onCarMode, onOffline, onSaved, onHelp }: MenuSheetProps) {
+export function MenuSheet({
+  onClose,
+  onCarMode,
+  onOffline,
+  onSaved,
+  onSources,
+  onHelp,
+}: MenuSheetProps) {
   const { t, i18n } = useTranslation()
   const themeMode = useAppStore((s) => s.themeMode)
   const pitch = useAppStore((s) => s.pitch)
+  const variant = useAppStore((s) => s.variant)
+  // Subscribing to the revision is what re-renders these rows when a source or
+  // key changes; the number itself is never read.
+  useAppStore((s) => s.sourcesRevision)
+  const sources = getEffectiveSources()
   const vi = i18n.language.startsWith('vi')
 
   return (
@@ -90,6 +104,30 @@ export function MenuSheet({ onClose, onCarMode, onOffline, onSaved, onHelp }: Me
           }}
           testId="menu-tilt"
         />
+        {/* Imagery is one press away rather than buried in Data sources: looking
+            at a photograph of a roof is the fastest way to find a specific
+            house, which is exactly what people open the map to do. */}
+        <MenuRow
+          icon={variant === 'roadmap' ? '🗺️' : '🛰️'}
+          title={t('sources.variant')}
+          description={
+            sources.tiles === 'google'
+              ? t(`sources.variantName.${variant}`)
+              : t('sources.variantNeedsGoogle')
+          }
+          onClick={() => {
+            if (sources.tiles !== 'google') {
+              onSources()
+              return
+            }
+            // Road → hybrid → satellite. Hybrid comes first because imagery
+            // without street labels is disorienting when you are driving.
+            const next =
+              variant === 'roadmap' ? 'hybrid' : variant === 'hybrid' ? 'satellite' : 'roadmap'
+            useAppStore.getState().setVariant(next)
+          }}
+          testId="menu-variant"
+        />
         <MenuRow
           icon="🌐"
           title={t('lang.label')}
@@ -101,6 +139,16 @@ export function MenuSheet({ onClose, onCarMode, onOffline, onSaved, onHelp }: Me
 
       <h3 className="mt-4 text-sm font-medium text-ink-muted">{t('menu.about')}</h3>
       <ul className="mt-1 space-y-1">
+        <MenuRow
+          icon="🧭"
+          title={t('sources.title')}
+          description={t('menu.sourcesHint', {
+            map: t(`sources.name.${sources.tiles}`),
+            search: t(`sources.name.${sources.search}`),
+          })}
+          onClick={onSources}
+          testId="menu-sources"
+        />
         <MenuRow
           icon="❓"
           title={t('menu.help')}
